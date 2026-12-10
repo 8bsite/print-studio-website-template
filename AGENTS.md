@@ -14,15 +14,7 @@ Upload `index.html`, LICENSE and CREDITS.md; not this file, README.md or `previe
 
 ## Keep
 - Every `id`, `data-8b-section`, `data-8b-motion` and `data-8b-part` (`section:<id>` styles, `scene:<id>` animation).
-- The motion parts `motion-gate` (head: sets `data-8b-live` on `<html>` only with scroll-driven animation support and no reduced motion), `motion-kit` and `motion`, and every other `data-8b-*` attribute (`data-8b-items` groups, `data-8b-off`, `data-8b-enter`): the CSS and the kit read them. Items ordered by `--i` follow their group; counts the CSS fixes are listed under Known limits.
-- Selectors the scripts use:
-  - `section-script:nav`: `.nav__toggle` `.nav__close`
-  - `section-script:quote`: `.quote__form` `.quote__ticket` `data-out` `data-quote-mail` `.quote__lines` `data-setup` `data-passes` `data-rate` `data-factor` `data-label` `data-days-small` `data-days-mid` `data-days-large`
-  - `section-script:contact`: `.contact__form` `data-sent`
-  - `scene-script:press-pass`: `.press__art` `.lane` `.press__band` `.press__panel` `.drum`
-  - `scene-script:process-run`: `.process__window` `.process__track`
-  - `scene-script:workshops-index`: `.workshops__lane` `.workshops__carriage` `.session`
-  - `scene-script:contact-landing`: `.contact__lanes` `.lane` `.drum`
+- The parts `tokens`, `base`, `system`, `layers`, `layout`, `motion` and the `8b` style and script (motion runs only inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: view())`, and the script checks the same), and every other `data-8b-*` attribute (`data-8b-items` groups, `data-8b-off`, `data-8b-enter`): the CSS and the kit read them. Items ordered by `--i` follow their group; counts the CSS fixes are listed under Known limits.
 - `style="--len:N"` = characters in that display line, spaces included: `Two inks,` is 9, `ten thousand dots.` is 18, `dotdrum` is 7.
 - The drums, lanes, halftone trails, the colour chart and the sample sheet are HTML and CSS (gradients and masks), not images: recolour them through the tokens.
 - The quote calculator's rates are data attributes on the form; change them there, and the currency in section-script:quote.
@@ -37,7 +29,7 @@ Upload `index.html`, LICENSE and CREDITS.md; not this file, README.md or `previe
 - Book a place links under each of the five workshops: now mailto:hello@dotdrum.example with the workshop in the subject; owner's target: your booking or ticketing URL for each session (or keep the email with your real address).
 - The Send this ticket button in the quote section: now a mailto: address (the script adds the job lines); owner's target: your real email address, or your own quote or order form.
 - The form in `#quote` (fields `format`, `copies`, `inks`, `paper`, `sides`) is a live price calculator, not a contact form: `section-script:quote` updates the job ticket and builds the Send this ticket mailto link. Keep it; the rates live in its data attributes.
-- The form in `#contact` (fields `name`, `email`, `message`) sends nothing; `section-script:contact` handles its submit in the page (read it before you connect a service). Formspree: `action="https://formspree.io/f/<id>"` and `fetch` POST `new FormData(form)` first. Netlify: `data-netlify="true"` and a hidden `form-name`. Or delete it and the script.
+- The form in `#contact` (fields `name`, `email`, `message`) sends nothing. Formspree: `action="https://formspree.io/f/<id>"` and `fetch` POST `new FormData(form)` first. Netlify: `data-netlify="true"` and a hidden `form-name`. Or delete it.
 - The name Dotdrum (any letter case); the favicon letter and colours in `<link rel="icon">`.
 - Photos (13, Unsplash: opening 1, studio 3, editions 8, workshops 1): `src`, no `srcset`/`sizes`, `width`/`height` to the ratio, `alt`, CREDITS.md.
 - `<title>`, meta description, og tags.
