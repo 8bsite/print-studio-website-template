@@ -101,6 +101,11 @@
   }
 }
 </style>
+<style data-8b-part="8b-style">
+@property --i { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --n { syntax: '<number>'; inherits: true; initial-value: 0; }
+@layer base { [data-8b-items] > * { --i: calc(sibling-index() - 1); --n: sibling-count(); } }
+</style>
 <style data-8b-part="system">
 @layer atoms {
   @property --link-dot { syntax: "<percentage>"; inherits: false; initial-value: 45%; }
@@ -185,8 +190,8 @@
   #nav .nav__skip { position: absolute; left: var(--space-1); top: 8px; z-index: 2; padding: 10px 16px; border-radius: var(--radius-1); background: var(--color-3); color: var(--color-1); font-weight: 700; text-decoration: none; translate: 0 -160%; }
   #nav .nav__skip:focus-visible { translate: none; }
   #nav .nav__shell { background: transparent; transition: translate 0.4s cubic-bezier(0.3, 0.7, 0.2, 1), background-color 0.3s; }
-  #nav[data-scrolled] .nav__shell { background: var(--color-1); }
-  #nav[data-hidden] .nav__shell { translate: 0 -100%; }
+  :root #nav:where(#nav:has(> .nav-mark-1):has(> .nav-mark-1.is-in)) .nav__shell { background: var(--color-1); }
+  :root #nav:where(#nav[data-8b-hidden]) .nav__shell { translate: 0 -100%; }
   #nav:focus-within .nav__shell { translate: none; }
   #nav .nav__bar { display: flex; align-items: center; gap: 28px; height: 76px; }
   #nav .nav__brand { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; color: var(--color-3); font-family: var(--font-1); font-size: 27px; font-weight: 900; letter-spacing: -0.03em; text-decoration: none; }
@@ -208,6 +213,10 @@
     #nav .nav__brand { font-size: 24px; }
   }
 }
+@layer sections {
+#nav #menu[popover]:not(:popover-open) { display: none; }
+}
+@layer base { #nav :where(#menu[popover]) { position: static; inset: auto; margin: 0; border: 0; padding: 0; width: auto; height: auto; max-width: none; max-height: none; overflow: visible; color: inherit; background-color: transparent; } }
 </style>
 <style data-8b-part="section:press">
 @layer sections {
@@ -233,19 +242,6 @@
   #press .press__facts { display: grid; gap: 0; border-top: 1px solid color-mix(in srgb, var(--color-3) 35%, transparent); }
   #press .press__facts li { padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-3) 35%, transparent); }
   #press .press__more .m-link { justify-self: start; }
-  #press[data-offscreen] .drum__bob { animation-play-state: paused; }
-  @media (prefers-reduced-motion: no-preference) {
-    #press .press__line { animation: press-rise 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-    #press .press__line + .press__line { animation-delay: 0.08s; }
-    #press .lane__print { animation: press-print 0.95s 0.12s cubic-bezier(0.35, 0.6, 0.2, 1) backwards; }
-    #press .lane--up .lane__print { animation-name: press-print-up; }
-    #press .drum__intro { animation: press-drop 0.7s cubic-bezier(0.3, 1.35, 0.5, 1) backwards; }
-    #press .lane:nth-child(2) .drum__intro { animation-delay: 0.06s; }
-    #press .lane:nth-child(3) .drum__intro { animation-delay: 0.12s; }
-    #press .lane:nth-child(4) .drum__intro { animation-delay: 0.18s; }
-    #press .drum__bob { animation: press-bob 2.6s ease-in-out infinite alternate; }
-    #press .lane:nth-child(even) .drum__bob { animation-delay: -2.6s; }
-  }
   @keyframes press-rise { from { transform: translateY(0.3em); clip-path: inset(-10% -2% 100% -2%); } to { transform: none; clip-path: inset(-10% -2% -12% -2%); } }
   @keyframes press-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
   @keyframes press-print-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
@@ -369,6 +365,12 @@
     #editions .editions__lane:nth-child(n + 3) { margin-top: 32px; }
     #editions .edition__buy { flex-wrap: wrap; }
   }
+}
+@layer sections {
+#editions .editions__rack > div:nth-of-type(1) > * { --i: calc(sibling-index() - 2); --n: calc(sibling-count() - 1); }
+#editions .editions__rack > div:nth-of-type(2) > * { --n: calc(sibling-count() - 1); }
+#editions .editions__rack > div:nth-of-type(3) > * { --i: calc(sibling-index() - 2); --n: calc(sibling-count() - 1); }
+#editions .editions__rack > div:nth-of-type(4) > * { --n: calc(sibling-count() - 1); }
 }
 </style>
 <style data-8b-part="section:workshops">
@@ -495,45 +497,28 @@
   }
 }
 </style>
-<style data-8b-part="motion">
+<style data-8b-part="motion" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+/* register: scrubbed by the heading's own view, from its top at 95% of the view to 55%. screen: the dots grow for 1.2 s once the top passes 88% (8b.js .is-in), then the screen gives way to the element's own mask, if any (revert-layer). */
+@property --motion-register-x { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --motion-register-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --motion-register-a { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --motion-screen-dot { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-  @property --motion-register-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-  @property --motion-register-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
-  @property --motion-register-a { syntax: "<number>"; inherits: false; initial-value: 0; }
-  @property --motion-screen-dot { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-  @keyframes motion-register { from { --motion-register-x: 0.11em; --motion-register-y: 0.06em; --motion-register-a: 1; } to { --motion-register-x: 0em; --motion-register-y: 0em; --motion-register-a: 0; } }
-  @keyframes motion-screen { from { --motion-screen-dot: 0%; --motion-screen-on: repeat; } to { --motion-screen-dot: 150%; --motion-screen-on: repeat; } }
-  [data-8b-live] [data-8b-motion~="register"] {
-    --register-x: var(--motion-register-x); --register-y: var(--motion-register-y); --register-a: var(--motion-register-a);
-    animation: motion-register linear both;
-    animation-timeline: view(); animation-range: cover 5vh cover 45vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1);
-  }
-  /* The dot mask exists while --motion-screen-on is defined: before the entry and while the dots grow; then it reverts to the element's own mask. */
-  [data-8b-live] [data-8b-motion~="screen"] {
-    --motion-screen-mask: radial-gradient(circle closest-side, currentColor var(--motion-screen-dot), transparent calc(var(--motion-screen-dot) + 10%)) 0 0 / 14px 14px var(--motion-screen-on);
-    mask: var(--motion-screen-mask, revert-layer);
-  }
-  [data-8b-live] [data-8b-motion~="screen"]:not(.is-in) { --motion-screen-on: repeat; }
-  [data-8b-live] [data-8b-motion~="screen"].is-in { animation: motion-screen 1.2s cubic-bezier(0.3333, 0, 0.6667, 0.3333); }
+@keyframes motion-register { 0% { --motion-register-x: 0.11em; --motion-register-y: 0.06em; --motion-register-a: 1; } 100% { --motion-register-x: 0em; --motion-register-y: 0em; --motion-register-a: 0; } }
+@keyframes motion-screen { 0% { --motion-screen-dot: 0%; } 100% { --motion-screen-dot: 150%; } }
+[data-8b-motion~="mark"] { display: block; position: absolute; inset-inline-start: 0; width: 0; height: 0; pointer-events: none; }
+[data-8b-motion~="register"] { --register-x: var(--motion-register-x); --register-y: var(--motion-register-y); --register-a: var(--motion-register-a); animation-name: motion-register; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; animation-timeline: view(); animation-range: cover 5vh cover 45vh; }
+[data-8b-motion~="screen"] { mask-image: if(style(--motion-screen-dot: 150%): revert-layer; else: radial-gradient(circle closest-side, currentColor var(--motion-screen-dot), transparent calc(var(--motion-screen-dot) + 10%))); mask-position: if(style(--motion-screen-dot: 150%): revert-layer; else: 0 0); mask-size: if(style(--motion-screen-dot: 150%): revert-layer; else: 14px 14px); mask-repeat: if(style(--motion-screen-dot: 150%): revert-layer; else: repeat); }
+[data-8b-motion~="screen"].is-in { animation: motion-screen 1.2s cubic-bezier(0.3333, 0, 0.6667, 0.3333) both; }
+}
 }
 </style>
-<style data-8b-part="scene:press-pass">
+<style data-8b-part="scene:inks-register" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-  @property --press-t { syntax: "<number>"; inherits: true; initial-value: 0; }
-  @keyframes press-pass { from { --press-t: 0; } to { --press-t: 1; } }
-  [data-8b-live] #press {
-    animation: press-pass linear both;
-    animation-timeline: view(); animation-range: cover 100vh cover calc(100vh + var(--press-run, 1px)); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
-  }
-  [data-8b-live] #press .press__art .drum { translate: calc(var(--press-t) * var(--press-dx, 0px)) calc(var(--press-t) * var(--press-dy, 0px)); }
-  [data-8b-live] #press .press__art .drum__disc { scale: calc(1 - clamp(0, (var(--press-t) - 0.84) / 0.16, 1)); }
-  [data-8b-live] #press .press__band { clip-path: inset(0 0 clamp(0px, (1 - var(--press-t)) * var(--press-d, 0px), var(--press-h, 0px)) 0); }
-}
-</style>
-<style data-8b-part="scene:inks-register">
-@layer scenes {
-[data-8b-live] #inks .inks__stage { view-timeline: --inks-t1 block; view-timeline-inset: 0; }
-[data-8b-live] #inks .inks__plate--blue, [data-8b-live] #inks .inks__plate--pink { animation-timeline: --inks-t1; animation-range: cover 5vh cover calc(50% - 2vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+#inks .inks__stage { view-timeline: --inks-t1 block; view-timeline-inset: 0; }
+#inks .inks__plate--blue, #inks .inks__plate--pink { animation-timeline: --inks-t1; animation-range: cover 5vh cover calc(50% - 2vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
 @keyframes inks-div-inks-plate-translate-d { 0% { translate: 70% -10%; } 100% { translate: 0px 0px; } }
 @keyframes inks-div-inks-plate-translate-m { 0% { translate: 52% -10%; } 100% { translate: 0px 0px; } }
 @keyframes inks-div-inks-plate-rotate { 0% { rotate: 7deg; } 100% { rotate: 0deg; } }
@@ -541,44 +526,47 @@
 @keyframes inks-div-inks-plate-translate-2-m { 0% { translate: -52% 10%; } 100% { translate: 0px 0px; } }
 @keyframes inks-div-inks-plate-rotate-2 { 0% { rotate: -6deg; } 100% { rotate: 0deg; } }
 @media (min-width: 900px) {
-  [data-8b-live] #inks .inks__plate--blue { animation-name: inks-div-inks-plate-translate-d, inks-div-inks-plate-rotate; }
-  [data-8b-live] #inks .inks__plate--pink { animation-name: inks-div-inks-plate-translate-2-d, inks-div-inks-plate-rotate-2; }
+  #inks .inks__plate--blue { animation-name: inks-div-inks-plate-translate-d, inks-div-inks-plate-rotate; }
+  #inks .inks__plate--pink { animation-name: inks-div-inks-plate-translate-2-d, inks-div-inks-plate-rotate-2; }
 }
 @media (max-width: 899px) {
-  [data-8b-live] #inks .inks__plate--blue { animation-name: inks-div-inks-plate-translate-m, inks-div-inks-plate-rotate; }
-  [data-8b-live] #inks .inks__plate--pink { animation-name: inks-div-inks-plate-translate-2-m, inks-div-inks-plate-rotate-2; }
+  #inks .inks__plate--blue { animation-name: inks-div-inks-plate-translate-m, inks-div-inks-plate-rotate; }
+  #inks .inks__plate--pink { animation-name: inks-div-inks-plate-translate-2-m, inks-div-inks-plate-rotate-2; }
+}
 }
 }
 </style>
-<style data-8b-part="scene:process-run">
+<style data-8b-part="scene:process-run" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --process-track-p { syntax: '<number>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-8b-live] #process { height: var(--process-height, auto); }
-    [data-8b-live] #process .process__stage { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; flex-direction: column; padding-block: 104px 48px; }
-    [data-8b-live] #process .process__body { flex: 1 1 auto; min-height: 0; align-items: center; }
-    [data-8b-live] #process .process__sheet { width: min(340px, (100svh - 390px) / 1.414); }
-    [data-8b-live] #process .process__window { overflow: hidden; margin-right: calc(-1 * var(--space-1)); }
-    [data-8b-live] #process .process__track { display: flex; gap: 18px; width: max-content; border-top: 0; }
-    [data-8b-live] #process .station { width: min(340px, 74vw); align-content: start; padding: 26px 24px; border: 1px solid color-mix(in srgb, var(--color-3) 30%, transparent); }
+    #process { height: var(--process-height, auto); }
+    #process .process__stage { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; flex-direction: column; padding-block: 104px 48px; }
+    #process .process__body { flex: 1 1 auto; min-height: 0; align-items: center; }
+    #process .process__sheet { width: min(340px, (100svh - 390px) / 1.414); }
+    #process .process__window { overflow: hidden; margin-right: calc(-1 * var(--space-1)); }
+    #process .process__track { display: flex; gap: 18px; width: max-content; border-top: 0; }
+    #process .station { width: min(340px, 74vw); align-content: start; padding: 26px 24px; border: 1px solid color-mix(in srgb, var(--color-3) 30%, transparent); }
     @media (max-width: 899px) {
-      [data-8b-live] #process .process__stage { padding-block: 84px 28px; }
-      [data-8b-live] #process .process__head { gap: 12px; }
-      [data-8b-live] #process .process__body { margin-top: 20px; gap: 22px; align-items: start; align-content: start; }
-      [data-8b-live] #process .process__sheet { width: min(48%, (100svh - 590px) / 1.414); }
-      [data-8b-live] #process .station { padding: 20px 18px; }
+      #process .process__stage { padding-block: 84px 28px; }
+      #process .process__head { gap: 12px; }
+      #process .process__body { margin-top: 20px; gap: 22px; align-items: start; align-content: start; }
+      #process .process__sheet { width: min(48%, (100svh - 590px) / 1.414); }
+      #process .station { padding: 20px 18px; }
     }
-  }
 }
 @layer scenes {
-[data-8b-live] #process { view-timeline: --process-t1 block; view-timeline-inset: 0; }
-[data-8b-live] #process .process__track, [data-8b-live] #process .sheet__plate--blue, [data-8b-live] #process .sheet__plate--pink, [data-8b-live] #process .process__sheet > span:nth-of-type(-n+2) { animation-timeline: --process-t1; animation-fill-mode: both; }
-[data-8b-live] #process .process__track { animation-range: cover 100vh cover calc(100% - 100vh); animation-timing-function: linear; transform: none; }
-[data-8b-live] #process .sheet__plate--blue { animation-name: process-div-sheet-plate-clippath; animation-range: cover calc(30% + 40vh) cover calc(48% + 4vh); animation-timing-function: linear; }
-[data-8b-live] #process .sheet__plate--pink { animation-name: process-div-sheet-plate-clippath-2, process-div-sheet-plate-translate; animation-range: cover calc(52% - 4vh) cover calc(68% - 36vh), cover calc(62% - 24vh) cover calc(82% - 64vh); animation-timing-function: linear, cubic-bezier(0.65, 0, 0.35, 1); transform: none; }
-[data-8b-live] #process .process__sheet > span:nth-of-type(-n+2) { animation-range: cover calc(84% - 68vh) cover calc(100% - 100vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
-[data-8b-live] #process .process__sheet > span:nth-of-type(1) { animation-name: process-span-sheet-under-translate, process-span-sheet-under-rotate; transform: none; }
-[data-8b-live] #process .process__sheet > span:nth-of-type(2) { animation-name: process-span-sheet-under-translate-2, process-span-sheet-under-rotate-2; transform: none; }
-@keyframes process-ol-process-track-translate { 0% { translate: 0px 0px; } 100% { translate: calc(-1 * var(--process-travel, 0px)) 0px; } }
+#process { --process-travel: max(0px, var(--process-track-sw, 0px) - var(--process-window-cw, 0px)); --process-height: calc(100vh + max(1.2 * var(--process-travel), 90vh)); }
+html { --ease-power2-inout: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); }
+#process { view-timeline: --process-t1 block; view-timeline-inset: 0; }
+#process .process__track, #process .sheet__plate--blue, #process .sheet__plate--pink, #process .process__sheet > span:nth-of-type(-n+2) { animation-timeline: --process-t1; animation-fill-mode: both; }
+#process .process__track { animation-range: cover 100vh cover calc(100% - 100vh); animation-timing-function: linear; transform: none; }
+#process .sheet__plate--blue { animation-name: process-div-sheet-plate-clippath; animation-range: cover calc(30% + 40vh) cover calc(48% + 4vh); animation-timing-function: linear; }
+#process .sheet__plate--pink { animation-name: process-div-sheet-plate-clippath-2, process-div-sheet-plate-translate; animation-range: cover calc(52% - 4vh) cover calc(68% - 36vh), cover calc(62% - 24vh) cover calc(82% - 64vh); animation-timing-function: linear, var(--ease-power2-inout); transform: none; }
+#process .process__sheet > span:nth-of-type(-n+2) { animation-range: cover calc(84% - 68vh) cover calc(100% - 100vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
+#process .process__sheet > span:nth-of-type(1) { animation-name: process-span-sheet-under-translate, process-span-sheet-under-rotate; transform: none; }
+#process .process__sheet > span:nth-of-type(2) { animation-name: process-span-sheet-under-translate-2, process-span-sheet-under-rotate-2; transform: none; }
+@keyframes process-track-p { 0% { --process-track-p: 0; } 100% { --process-track-p: 1; } }
 @keyframes process-div-sheet-plate-clippath { 0% { clip-path: inset(0% 0% 100%); } 99.998% { clip-path: inset(0% 0% 0.0556%); } 100% { clip-path: inset(0%); } }
 @keyframes process-div-sheet-plate-clippath-2 { 0% { clip-path: inset(0% 0% 100%); } 99.998% { clip-path: inset(0% 0% 0.0625%); } 100% { clip-path: inset(0%); } }
 @keyframes process-div-sheet-plate-translate { 0% { translate: 16px -10px; } 100% { translate: 0px 0px; } }
@@ -586,16 +574,19 @@
 @keyframes process-span-sheet-under-rotate { 0% { rotate: 0deg; } 100% { rotate: -2deg; } }
 @keyframes process-span-sheet-under-translate-2 { 0% { translate: 0px 0px; } 100% { translate: 13px 11px; } }
 @keyframes process-span-sheet-under-rotate-2 { 0% { rotate: 0deg; } 100% { rotate: 1.5deg; } }
-[data-8b-live] #process .process__track { animation-name: process-ol-process-track-translate; }
+#process .process__track { animation-name: process-track-p; translate: calc(-1 * var(--process-track-p) * var(--process-travel)) 0px; }
+}
 }
 </style>
-<style data-8b-part="scene:editions-pistons">
+<style data-8b-part="scene:editions-pistons" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-[data-8b-live] { --ease-power1-inout: linear(0, 0.0013, 0.005, 0.0112, 0.02, 0.0313, 0.045, 0.0612, 0.08, 0.1013, 0.125, 0.1512, 0.18, 0.2112, 0.245, 0.2813, 0.32, 0.3613, 0.405, 0.4512, 0.5, 0.5487, 0.595, 0.6388, 0.68, 0.7188, 0.755, 0.7887, 0.82, 0.8488, 0.875, 0.8988, 0.92, 0.9387, 0.955, 0.9688, 0.98, 0.9888, 0.995, 0.9988, 1); }
-[data-8b-live] #editions .editions__rack { view-timeline: --editions-t1 block; view-timeline-inset: 0; }
-[data-8b-live] #editions .editions__rack > div:nth-of-type(-n+4) { animation-timeline: --editions-t1; animation-range: cover 5vh cover 60vh; animation-fill-mode: both; transform: none; }
-[data-8b-live] #editions .editions__rack > div:is(:nth-of-type(1), :nth-of-type(3)) > .editions__trail { animation-name: editions-div-editions-trail-clippath; animation-timeline: --editions-t1; animation-range: cover 5vh cover 60vh; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); animation-fill-mode: both; }
-[data-8b-live] #editions .editions__rack > div:is(:nth-of-type(2), :nth-of-type(4)) > .editions__trail { animation-name: editions-div-editions-trail-clippath-3; animation-timeline: --editions-t1; animation-range: cover 5vh cover 60vh; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); animation-fill-mode: both; }
+html { --ease-power1-inout: linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1); }
+#editions .editions__rack { view-timeline: --editions-t1 block; view-timeline-inset: 0; }
+#editions .editions__rack > div:nth-of-type(-n+4), #editions .editions__rack > div:is(:nth-of-type(1), :nth-of-type(3)) > .editions__trail, #editions .editions__rack > div:is(:nth-of-type(2), :nth-of-type(4)) > .editions__trail { animation-timeline: --editions-t1; animation-range: cover 5vh cover 60vh; animation-timing-function: var(--ease-power1-inout); animation-fill-mode: both; }
+#editions .editions__rack > div:nth-of-type(-n+4) { transform: none; }
+#editions .editions__rack > div:is(:nth-of-type(1), :nth-of-type(3)) > .editions__trail { animation-name: editions-div-editions-trail-clippath; }
+#editions .editions__rack > div:is(:nth-of-type(2), :nth-of-type(4)) > .editions__trail { animation-name: editions-div-editions-trail-clippath-3; }
 @keyframes editions-div-editions-lane-translate-d { 0% { translate: 0px -150px; } 100% { translate: 0px 0px; } }
 @keyframes editions-div-editions-lane-translate-m { 0% { translate: 0px -96px; } 100% { translate: 0px 0px; } }
 @keyframes editions-div-editions-lane-translate-3-d { 0% { translate: 0px 150px; } 100% { translate: 0px 0px; } }
@@ -603,80 +594,95 @@
 @keyframes editions-div-editions-trail-clippath { 0% { clip-path: inset(100% 0% 0%); } 100% { clip-path: inset(0%); } }
 @keyframes editions-div-editions-trail-clippath-3 { 0% { clip-path: inset(0% 0% 100%); } 100% { clip-path: inset(0%); } }
 @media (min-width: 900px) {
-  [data-8b-live] #editions .editions__rack > div:is(:nth-of-type(1), :nth-of-type(3)) { animation-name: editions-div-editions-lane-translate-d; animation-timing-function: var(--ease-power1-inout); }
-  [data-8b-live] #editions .editions__rack > div:is(:nth-of-type(2), :nth-of-type(4)) { animation-name: editions-div-editions-lane-translate-3-d; animation-timing-function: var(--ease-power1-inout); }
+  #editions .editions__rack > div:is(:nth-of-type(1), :nth-of-type(3)) { animation-name: editions-div-editions-lane-translate-d; }
+  #editions .editions__rack > div:is(:nth-of-type(2), :nth-of-type(4)) { animation-name: editions-div-editions-lane-translate-3-d; }
 }
 @media (max-width: 899px) {
-  [data-8b-live] #editions .editions__rack > div:is(:nth-of-type(1), :nth-of-type(3)) { animation-name: editions-div-editions-lane-translate-m; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
-  [data-8b-live] #editions .editions__rack > div:is(:nth-of-type(2), :nth-of-type(4)) { animation-name: editions-div-editions-lane-translate-3-m; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  #editions .editions__rack > div:is(:nth-of-type(1), :nth-of-type(3)) { animation-name: editions-div-editions-lane-translate-m; }
+  #editions .editions__rack > div:is(:nth-of-type(2), :nth-of-type(4)) { animation-name: editions-div-editions-lane-translate-3-m; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:contact-landing" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#contact .contact__lanes { container-type: size; view-timeline: --contact-t1 block; view-timeline-inset: 0; }
+#contact .contact__lanes > div:nth-of-type(-n+4) > .drum, #contact .contact__lanes > div:nth-of-type(-n+4) > .lane__print { animation-timeline: --contact-t1; animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0); animation-fill-mode: both; }
+#contact .contact__lanes > div:nth-of-type(-n+4) > .drum { animation-name: contact-drum; transform: none; }
+#contact .contact__lanes > div:nth-of-type(-n+4) > .lane__print { animation-name: contact-print; }
+#contact .contact__lanes > div:nth-of-type(1) > :is(.drum, .lane__print) { animation-range: cover 4vh cover calc(70% - 56.2vh); }
+#contact .contact__lanes > div:nth-of-type(3) > :is(.drum, .lane__print) { animation-range: cover calc(8% - 2.88vh) cover calc(78% - 63.08vh); }
+#contact .contact__lanes > div:nth-of-type(2) > :is(.drum, .lane__print) { animation-range: cover calc(20% - 13.2vh) cover calc(90% - 73.4vh); }
+#contact .contact__lanes > div:nth-of-type(4) > :is(.drum, .lane__print) { animation-range: cover calc(28% - 20.08vh) cover calc(98% - 80.28vh); }
+/* travel = lane height (100cqh of the lanes box) minus the drum (as tall as its lane is wide, 100cqw); the print ends 50cqw above the lane foot, so its hidden part is 100% of the print minus 50cqw */
+@keyframes contact-drum { 0% { translate: 0px calc(100cqw - 100cqh); } 100% { translate: 0px 0px; } }
+@keyframes contact-print { 0% { clip-path: inset(0px 0px calc(100% - 50cqw)); } 99.998% { clip-path: inset(0px 0px 0.05px); } 100% { clip-path: inset(0px); } }
 }
 }
 </style>
-<style data-8b-part="scene:workshops-index">
-@layer scenes {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-8b-live] #workshops .session[data-waiting] .session__date { border-color: var(--color-1); background: transparent; color: var(--color-1); }
-  }
+<style data-8b-part="scene:press-pass" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --press-t { syntax: '<number>'; inherits: true; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer sections {
+    #press .press__line { animation: press-rise 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    #press .press__line + .press__line { animation-delay: 0.08s; }
+    #press .lane__print { animation: press-print 0.95s 0.12s cubic-bezier(0.35, 0.6, 0.2, 1) backwards; }
+    #press .lane--up .lane__print { animation-name: press-print-up; }
+    #press .drum__intro { animation: press-drop 0.7s cubic-bezier(0.3, 1.35, 0.5, 1) backwards; }
+    #press .lane:nth-child(2) .drum__intro { animation-delay: 0.06s; }
+    #press .lane:nth-child(3) .drum__intro { animation-delay: 0.12s; }
+    #press .lane:nth-child(4) .drum__intro { animation-delay: 0.18s; }
+    #press .drum__bob { animation: press-bob 2.6s ease-in-out infinite alternate; }
+    #press .lane:nth-child(even) .drum__bob { animation-delay: -2.6s; }
 }
 @layer scenes {
-[data-8b-live] #workshops .workshops__lane { view-timeline: --workshops-t1 block; view-timeline-inset: 0; }
-[data-8b-live] #workshops .workshops__carriage { animation-timeline: --workshops-t1; animation-range: cover 38vh cover calc(100% - 62vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
-@keyframes workshops-div-workshops-carriage-translate { 0% { translate: 0px calc(-1 * var(--workshops-travel, 0px)); } 100% { translate: 0px 0px; } }
-[data-8b-live] #workshops .workshops__carriage { animation-name: workshops-div-workshops-carriage-translate; }
+@keyframes press-t { 0% { --press-t: 0; } 100% { --press-t: 1; } }
+/* t: the section's progress from top-top to bottom-bottom, eased sine.inOut, done when the panel foot reaches 85% of the view (between 55% and 100% of the way) */
+#press { animation-name: press-t; animation-timing-function: linear(0 0%, 0.0043 4.17%, 0.017 8.33%, 0.0381 12.5%, 0.067 16.67%, 0.1033 20.83%, 0.1464 25%, 0.1956 29.17%, 0.25 33.33%, 0.3087 37.5%, 0.3706 41.67%, 0.4347 45.83%, 0.5 50%, 0.5653 54.17%, 0.6294 58.33%, 0.6913 62.5%, 0.75 66.67%, 0.8044 70.83%, 0.8536 75%, 0.8967 79.17%, 0.933 83.33%, 0.9619 87.5%, 0.983 91.67%, 0.9957 95.83%, 1 100%); animation-fill-mode: both; animation-timeline: view(); animation-range: cover 100vh cover clamp(calc(55% - 10vh), calc(var(--press-panel-y, 0px) + var(--press-panel-h, 0px) + 15vh), calc(100% - 100vh)); }
+/* d: from a lane's drum centre at rest to the panel foot; lanes and bands share columns, odd ones down, even ones up */
+#press .lane--down, #press .press__band:nth-child(odd) { --press-d: calc(var(--press-panel-y, 0px) + var(--press-panel-h, 0px) - var(--press-down-y, 0px) - var(--press-down-h, 0px) / 2); }
+#press .lane--up, #press .press__band:nth-child(even) { --press-d: calc(var(--press-panel-y, 0px) + var(--press-panel-h, 0px) - var(--press-up-y, 0px) - var(--press-up-h, 0px) / 2); }
+#press .lane .drum { translate: 0px calc(var(--press-t) * var(--press-d)); }
+#press .drum__disc { scale: calc(1 - clamp(0, (var(--press-t) - 0.84) / 0.16, 1)); }
+#press .press__band { clip-path: inset(0px 0px clamp(0px, (1 - var(--press-t)) * var(--press-d), 100%) 0px); }
 }
-</style>
-<style data-8b-part="scene:runs-lens">
-@layer scenes {
-  @property --runs-lens-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-  @property --runs-lens-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
-  @property --runs-lens-a { syntax: "<number>"; inherits: false; initial-value: 0; }
-  @keyframes runs-lens-push {
-    0% { translate: calc(var(--runs-reach) * var(--runs-side)) 0px; animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1); }
-    50% { translate: 0px 0px; animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333); }
-    100% { translate: calc(-1 * var(--runs-reach) * var(--runs-side)) 0px; }
-  }
-  @keyframes runs-lens-plate {
-    0%, 100% { --runs-lens-x: calc(var(--runs-plate) * var(--runs-side)); --runs-lens-y: calc(var(--runs-plate) / 2); --runs-lens-a: 1; }
-    22.2222%, 77.7778% { --runs-lens-a: 1; }
-    50% { --runs-lens-x: 0px; --runs-lens-y: 0px; --runs-lens-a: 0; }
-  }
-  [data-8b-live] #runs .run__client {
-    --runs-reach: 72px; --runs-plate: 12px; --runs-side: calc(1 - 2 * mod(var(--i, 0), 2));
-    text-shadow: var(--runs-lens-x) var(--runs-lens-y) 0 color-mix(in srgb, var(--color-2) calc(var(--runs-lens-a) * 100%), transparent);
-    animation: runs-lens-push linear both, runs-lens-plate linear both;
-    animation-timeline: view(); animation-range: entry 50% exit 50%;
-  }
-  @media (max-width: 899px) {
-    [data-8b-live] #runs .run__client { --runs-reach: 22px; --runs-plate: 6px; }
-  }
 }
 </style>
-<style data-8b-part="scene:contact-landing">
+<style data-8b-part="scene:workshops-index" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-[data-8b-live] #contact .contact__lanes { view-timeline: --contact-t1 block; view-timeline-inset: 0; }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(-n+4) > .drum, [data-8b-live] #contact .contact__lanes > div:nth-of-type(-n+4) > .lane__print { animation-timeline: --contact-t1; animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0); animation-fill-mode: both; }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(1) > .drum { animation-range: cover 4vh cover calc(70% - 56.2vh); transform: none; }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(1) > .lane__print { animation-range: cover 4vh cover calc(70% - 56.2vh); }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(3) > .drum { animation-range: cover calc(8% - 2.88vh) cover calc(78% - 63.08vh); transform: none; }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(3) > .lane__print { animation-range: cover calc(8% - 2.88vh) cover calc(78% - 63.08vh); }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(2) > .drum { animation-range: cover calc(20% - 13.2vh) cover calc(90% - 73.4vh); transform: none; }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(2) > .lane__print { animation-range: cover calc(20% - 13.2vh) cover calc(90% - 73.4vh); }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(4) > .drum { animation-range: cover calc(28% - 20.08vh) cover calc(98% - 80.28vh); transform: none; }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(4) > .lane__print { animation-range: cover calc(28% - 20.08vh) cover calc(98% - 80.28vh); }
-@keyframes contact-div-drum-translate { 0% { translate: 0px calc(-1 * var(--contact-travel, 0px)); } 100% { translate: 0px 0px; } }
-@keyframes contact-div-lane-print-clippath { 0% { clip-path: inset(0px 0px var(--contact-travel, 0px)); } 100% { clip-path: inset(0px); } }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(-n+4) > .drum { animation-name: contact-div-drum-translate; }
-[data-8b-live] #contact .contact__lanes > div:nth-of-type(-n+4) > .lane__print { animation-name: contact-div-lane-print-clippath; }
+@keyframes workshops-carriage { 0% { translate: 0px calc(100% - 100cqh); } 100% { translate: 0px 0px; } }
+/* the carriage rides the lane from its top at 62% of the view to its foot at 62%; the lane is a size container, so its height is 100cqh */
+#workshops .workshops__lane { container-type: size; view-timeline: --workshops-lane block; }
+#workshops .workshops__carriage { animation: workshops-carriage linear both; animation-timeline: --workshops-lane; animation-range: cover 38vh cover calc(100% - 62vh); }
+/* a row is inked once the drum centre passes min(44px, half the row) below its top; its mark sits where the lane's scroll puts that moment on the 62% line:
+   m - S/2 + S * (r + m - S/2) / (L - S) below the row top (r: row top in the lane, S: drum = lane width, L: lane height) */
+#workshops .session { position: relative; }
+#workshops .session > .mark { --m: min(44px, 50%); --r: calc(var(--workshops-row-y, 0px) - var(--workshops-lane-y, 0px)); --s: var(--workshops-lane-w, 44px); top: calc(var(--m) - var(--s) / 2 + var(--s) * (var(--r) + var(--m) - var(--s) / 2) / max(1px, var(--workshops-lane-h, 1px) - var(--s))); }
+#workshops .session:has(> .mark:not(.is-in)) .session__date { border-color: var(--color-1); background: transparent; color: var(--color-1); }
+}
 }
 </style>
-<script data-8b-part="motion-gate">
-if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.supports('animation-timeline: view()')) document.documentElement.setAttribute('data-8b-live', '');
-</script>
+<style data-8b-part="scene:runs-lens" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --runs-lens-d { syntax: '<number>'; inherits: false; initial-value: 1; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+@keyframes runs-lens { 0% { --runs-lens-d: 1; } 100% { --runs-lens-d: -1; } }
+/* d: the name's centre against the middle of the view, +1 at the view's foot, -1 at its top (entry 50% to exit 50% of its own view) */
+#runs .run__client { --lens-reach: 72px; --lens-plate: 12px; --lens-side: 1; --lens-abs: max(var(--runs-lens-d), -1 * var(--runs-lens-d)); animation: runs-lens linear both; animation-timeline: view(); animation-range: entry 50% exit 50%; translate: calc(var(--runs-lens-d) * var(--lens-abs) * var(--lens-reach) * var(--lens-side)) 0px; text-shadow: calc(var(--lens-abs) * var(--lens-plate) * var(--lens-side)) calc(var(--lens-abs) * var(--lens-plate) * 0.5) 0 color-mix(in srgb, var(--color-2) calc(min(1, var(--lens-abs) * 1.8) * 100%), transparent); }
+#runs .run:nth-child(even) .run__client { --lens-side: -1; }
+@media (max-width: 899px) {
+  #runs .run__client { --lens-reach: 22px; --lens-plate: 6px; }
+}
+}
+}
+</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Free HTML print studio website template with scroll animations and no libraries — Dotdrum","description":"Free HTML print studio website template with scroll animations and no libraries (GSAP build included), for a risograph studio, print shop or small press. One HTML file, MIT, with AGENTS.md for Claude Code, Cursor and Codex. By 8B.","url":"https://8b.com/templates/dotdrum/","codeRepository":"https://github.com/8bsite/print-studio-website-template","license":"https://opensource.org/licenses/MIT","programmingLanguage":["HTML","CSS","JavaScript"],"isAccessibleForFree":true,"image":"https://8bsite.github.io/print-studio-website-template/previews/desktop.png","author":{"@type":"Organization","name":"8B","url":"https://8b.com/"}}</script>
 </head>
 <body class="m-text">
 <!-- navigation: top bar: wordmark, section links, Price a run button; phone menu overlay -->
-<header id="nav" class="nav" data-8b-section="navigation">
+<header id="nav" class="nav" data-8b-section="navigation" data-8b-bar="hide" data-8b-bar-after="160px">
   <a class="nav__skip" href="#main">Skip to content</a>
   <div class="nav__shell">
     <div class="nav__bar wrap">
@@ -689,13 +695,13 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         <a class="m-link" href="#contact">Contact</a>
       </nav>
       <a class="m-btn nav__cta" href="#quote"><span class="m-btn__label">Price a run</span></a>
-      <button class="m-icon-btn nav__toggle" type="button" aria-expanded="false" aria-controls="menu"><span class="m-icon-btn__dot" aria-hidden="true"></span><span class="m-icon-btn__name">Open menu</span></button>
+      <button class="m-icon-btn nav__toggle" type="button" popovertarget="menu"><span class="m-icon-btn__dot" aria-hidden="true"></span><span class="m-icon-btn__name">Open menu</span></button>
     </div>
   </div>
-  <div id="menu" class="nav__menu" hidden>
+  <div id="menu" class="nav__menu" popover>
     <div class="nav__menu-top">
       <span class="m-text-6">dotdrum</span>
-      <button class="m-icon-btn nav__close" type="button"><span class="m-icon-btn__dot" aria-hidden="true"></span><span class="m-icon-btn__name">Close menu</span></button>
+      <button class="m-icon-btn nav__close" type="button" popovertarget="menu" popovertargetaction="hide" autofocus><span class="m-icon-btn__dot" aria-hidden="true"></span><span class="m-icon-btn__name">Close menu</span></button>
     </div>
     <nav class="nav__menu-links" aria-label="Menu">
       <a class="m-text-2" href="#inks">Inks</a>
@@ -706,7 +712,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <a class="m-text-2" href="#contact">Contact</a>
     </nav>
   </div>
-</header>
+<span class="mark nav-mark-1" data-8b-motion="mark" data-8b-enter="0% toggle" style="top: 24px" aria-hidden="true" hidden></span></header>
 <main id="main">
 <!-- opening: two-screen opening: big two-line headline and four drums with halftone trails, then a pink panel with the studio statement, a photo and three facts (animation: scene:press-pass) -->
 <section id="press" class="press" data-8b-section="opening" aria-labelledby="press-title">
@@ -723,14 +729,14 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       </div>
     </div>
     <div class="press__art lanes" aria-hidden="true">
-      <div class="lane lane--down"><div class="lane__print"><div class="m-trail"></div></div><div class="drum"><div class="drum__intro"><div class="drum__bob"><div class="drum__disc m-disc"></div></div></div></div></div>
-      <div class="lane lane--up"><div class="lane__print"><div class="m-trail"></div></div><div class="drum"><div class="drum__intro"><div class="drum__bob"><div class="drum__disc m-disc"></div></div></div></div></div>
-      <div class="lane lane--down"><div class="lane__print"><div class="m-trail"></div></div><div class="drum"><div class="drum__intro"><div class="drum__bob"><div class="drum__disc m-disc"></div></div></div></div></div>
-      <div class="lane lane--up"><div class="lane__print"><div class="m-trail"></div></div><div class="drum"><div class="drum__intro"><div class="drum__bob"><div class="drum__disc m-disc"></div></div></div></div></div>
+      <div class="lane lane--down"><div class="lane__print"><div class="m-trail"></div></div><div class="drum" data-8b-box="press-down@section"><div class="drum__intro"><div class="drum__bob"><div class="drum__disc m-disc"></div></div></div></div></div>
+      <div class="lane lane--up"><div class="lane__print"><div class="m-trail"></div></div><div class="drum" data-8b-box="press-up@section"><div class="drum__intro"><div class="drum__bob"><div class="drum__disc m-disc"></div></div></div></div></div>
+      <div class="lane lane--down"><div class="lane__print"><div class="m-trail"></div></div><div class="drum" data-8b-box="press-down@section"><div class="drum__intro"><div class="drum__bob"><div class="drum__disc m-disc"></div></div></div></div></div>
+      <div class="lane lane--up"><div class="lane__print"><div class="m-trail"></div></div><div class="drum" data-8b-box="press-up@section"><div class="drum__intro"><div class="drum__bob"><div class="drum__disc m-disc"></div></div></div></div></div>
     </div>
   </div>
   <div class="press__s2 wrap grid">
-    <div class="press__panel">
+    <div class="press__panel" data-8b-box="press-panel@section">
       <div class="press__bands" aria-hidden="true"><span class="press__band"></span><span class="press__band"></span><span class="press__band"></span><span class="press__band"></span></div>
       <h2 class="press__statement m-text-2">The paper moves. The drums stay. Every colour is a second pass.</h2>
       <p class="press__note">Medium Blue goes down first and dries for a minute; Fluorescent Pink follows on the same sheet. The order never changes, and neither do the drums.</p>
@@ -753,7 +759,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <div class="inks__copy">
       <h2 id="inks-title" class="m-text-2" data-8b-motion="register">Two inks. Sixteen colours.</h2>
       <p class="m-text-5">Blue under pink makes a violet neither drum holds. Screen each ink at 30 or 60 percent and the overlaps hand you a whole palette.</p>
-      <dl class="inks__list" data-8b-items=":scope > div">
+      <dl class="inks__list" data-8b-items>
         <div><dt class="m-text-6">Medium Blue</dt><dd>The first pass. Dense and cool; it carries type, line and shadow.</dd></div>
         <div><dt class="m-text-6">Fluorescent Pink</dt><dd>The second pass. It glows under shop lights and is brightest on uncoated paper.</dd></div>
         <div><dt class="m-text-6">Overprint</dt><dd>Where the two meet. We proof every overlap on your paper before the run.</dd></div>
@@ -786,8 +792,8 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
           <div class="sheet__plate sheet__plate--pink"><span class="sheet__dot"></span><span class="sheet__dot"></span><span class="sheet__dot"></span><span class="sheet__dot"></span></div>
         </div>
       </div>
-      <div class="process__window">
-        <ol class="process__track" data-8b-items=":scope > li">
+      <div class="process__window" data-8b-box="process-window@section">
+        <ol class="process__track" data-8b-items data-8b-box="process-track@section">
           <li class="station">
             <span class="station__no">1</span>
             <h3 class="m-text-6">Artwork</h3>
@@ -829,7 +835,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <div class="studio__copy">
       <h2 id="studio-title" class="m-text-2" data-8b-motion="register">A small room with a loud machine.</h2>
       <p class="m-text-5">Ines and Tom run the studio from a former bicycle workshop off Inkwell Yard. Most days one of them feeds paper while the other talks someone out of a fifth colour.</p>
-      <dl class="studio__kit" data-8b-items=":scope > div">
+      <dl class="studio__kit" data-8b-items>
         <div><dt class="m-text-6">Two-drum duplicator</dt><dd>Prints both inks in one feed, up to 130 sheets a minute, A3 at most.</dd></div>
         <div><dt class="m-text-6">Guillotine</dt><dd>Cuts a 500-sheet stack square to within half a millimetre.</dd></div>
         <div><dt class="m-text-6">Long-arm stapler</dt><dd>Saddle-stitches zines up to 64 pages, one by one.</dd></div>
@@ -850,7 +856,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <p class="m-text-5">Small editions we publish ourselves, in the same two inks. When a run sells out, it stays sold out.</p>
   </div>
   <div class="wrap editions__rack">
-    <div class="editions__lane editions__lane--low" data-8b-items=":scope > .edition">
+    <div class="editions__lane editions__lane--low" data-8b-items>
       <div class="editions__trail m-trail" aria-hidden="true"></div>
       <article class="edition">
         <figure class="m-photo edition__photo"><img src="https://images.unsplash.com/photo-1721709384897-5afd4684eb93?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8Mnx8emluZXxlbnwxfDF8fHwxNzkxMjk1NDQ5fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=290&amp;q=60" alt="An open zine with a gradient cover lying on a desk among notebooks" width="1600" height="2400" loading="lazy"></figure>
@@ -865,7 +871,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         <p class="edition__buy"><span class="edition__price">£14</span><a data-8b-placeholder="email" class="m-link" href="mailto:shop@dotdrum.example?subject=Order%3A%20Pink%20Weather">Order</a></p>
       </article>
     </div>
-    <div class="editions__lane editions__lane--high" data-8b-items=":scope > .edition">
+    <div class="editions__lane editions__lane--high" data-8b-items>
       <article class="edition">
         <figure class="m-photo edition__photo"><img src="https://images.unsplash.com/photo-1669690972278-2680553fe7bd?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MXx8Ym9va2xldHxlbnwxfDF8fHwxNzkxMjk1NDY4fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=290&amp;q=60" alt="Two slim booklets casting long shadows on a pale surface" width="1600" height="2133" loading="lazy"></figure>
         <h3 class="m-text-6">Quiet Pages</h3>
@@ -880,7 +886,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       </article>
       <div class="editions__trail m-trail" aria-hidden="true"></div>
     </div>
-    <div class="editions__lane editions__lane--low" data-8b-items=":scope > .edition">
+    <div class="editions__lane editions__lane--low" data-8b-items>
       <div class="editions__trail m-trail" aria-hidden="true"></div>
       <article class="edition">
         <figure class="m-photo edition__photo"><img src="https://images.unsplash.com/photo-1712640365578-fbdf50b55ddc?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8Mnx8Ym9va2xldHxlbnwxfDF8fHwxNzkxMjk1NDY4fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=290&amp;q=60" alt="The pages of a thin publication fanned open in a curl" width="1600" height="2408" loading="lazy"></figure>
@@ -895,7 +901,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         <p class="edition__buy"><span class="edition__price">£30</span><a data-8b-placeholder="email" class="m-link" href="mailto:shop@dotdrum.example?subject=Order%3A%20Night%20Buses">Order</a></p>
       </article>
     </div>
-    <div class="editions__lane editions__lane--high" data-8b-items=":scope > .edition">
+    <div class="editions__lane editions__lane--high" data-8b-items>
       <article class="edition">
         <figure class="m-photo edition__photo"><img src="https://images.unsplash.com/photo-1789811870656-7eba4d7a9acb?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MTZ8fG1hZ2F6aW5lJTIwc3RhY2t8ZW58MXwxfHx8MTc5MTI5NTQ2Nnww&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=290&amp;q=60" alt="Stacks of independent magazines laid out on a table" width="1600" height="2400" loading="lazy"></figure>
         <h3 class="m-text-6">Back Issues</h3>
@@ -921,42 +927,47 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <figure class="m-photo workshops__photo" data-8b-motion="screen"><img src="https://images.unsplash.com/photo-1766932901295-d4185660341b?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8Nnx8d29ya3Nob3AlMjB0YWJsZSUyMGhhbmRzfGVufDF8MHx8fDE3OTEyOTU0Njd8MA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=640&amp;q=60" alt="People of all ages working side by side at long craft tables" width="1600" height="1067" loading="lazy"></figure>
     </div>
     <div class="workshops__sheet">
-      <div class="workshops__lane" aria-hidden="true"><div class="workshops__carriage"><div class="workshops__trail m-trail"></div><span class="workshops__drum m-disc"></span></div></div>
-      <ol class="workshops__list" data-8b-items=":scope > li">
-        <li class="session">
+      <div class="workshops__lane" aria-hidden="true" data-8b-box="workshops-lane@section"><div class="workshops__carriage"><div class="workshops__trail m-trail"></div><span class="workshops__drum m-disc"></span></div></div>
+      <ol class="workshops__list" data-8b-items>
+        <li class="session" data-8b-box="workshops-row">
           <p class="session__date"><time datetime="2026-10-15">Thu 15 Oct</time></p>
           <h3 class="m-text-6">First pass</h3>
           <p class="session__text">Two inks, one A4 print. For anyone who has never touched a duplicator.</p>
           <p class="session__meta m-text-4">3 hours · £65 · 2 places left</p>
           <a data-8b-placeholder="email" class="m-link session__book" href="mailto:hello@dotdrum.example?subject=Workshop%3A%20First%20pass">Book a place</a>
+          <span class="mark" data-8b-motion="mark" data-8b-enter="62% toggle" aria-hidden="true" hidden></span>
         </li>
-        <li class="session">
+        <li class="session" data-8b-box="workshops-row">
           <p class="session__date"><time datetime="2026-10-24">Sat 24 Oct</time></p>
           <h3 class="m-text-6">A zine in a day</h3>
           <p class="session__text">Write, lay out, print and saddle-stitch sixteen pages before the light goes.</p>
           <p class="session__meta m-text-4">6 hours · £120 · 4 places left</p>
           <a data-8b-placeholder="email" class="m-link session__book" href="mailto:hello@dotdrum.example?subject=Workshop%3A%20A%20zine%20in%20a%20day">Book a place</a>
+          <span class="mark" data-8b-motion="mark" data-8b-enter="62% toggle" aria-hidden="true" hidden></span>
         </li>
-        <li class="session">
+        <li class="session" data-8b-box="workshops-row">
           <p class="session__date"><time datetime="2026-11-04">Wed 4 Nov</time></p>
           <h3 class="m-text-6">Halftone photographs</h3>
           <p class="session__text">Turn your own photos into dots, choose a screen and print them in two inks.</p>
           <p class="session__meta m-text-4">3 hours · £70 · 6 places left</p>
           <a data-8b-placeholder="email" class="m-link session__book" href="mailto:hello@dotdrum.example?subject=Workshop%3A%20Halftone%20photographs">Book a place</a>
+          <span class="mark" data-8b-motion="mark" data-8b-enter="62% toggle" aria-hidden="true" hidden></span>
         </li>
-        <li class="session">
+        <li class="session" data-8b-box="workshops-row">
           <p class="session__date"><time datetime="2026-11-14">Sat 14 Nov</time></p>
           <h3 class="m-text-6">Overprint lab</h3>
           <p class="session__text">Tints, knockouts and deliberate misregistration, with a proof of every overlap.</p>
           <p class="session__meta m-text-4">4 hours · £85 · 3 places left</p>
           <a data-8b-placeholder="email" class="m-link session__book" href="mailto:hello@dotdrum.example?subject=Workshop%3A%20Overprint%20lab">Book a place</a>
+          <span class="mark" data-8b-motion="mark" data-8b-enter="62% toggle" aria-hidden="true" hidden></span>
         </li>
-        <li class="session">
+        <li class="session" data-8b-box="workshops-row">
           <p class="session__date"><time datetime="2026-11-26">Thu 26 Nov</time></p>
           <h3 class="m-text-6">Posters for the season</h3>
           <p class="session__text">Design and print a run of twenty A3 posters for your own winter event.</p>
           <p class="session__meta m-text-4">3 hours · £70 · 5 places left</p>
           <a data-8b-placeholder="email" class="m-link session__book" href="mailto:hello@dotdrum.example?subject=Workshop%3A%20Posters%20for%20the%20season">Book a place</a>
+          <span class="mark" data-8b-motion="mark" data-8b-enter="62% toggle" aria-hidden="true" hidden></span>
         </li>
       </ol>
     </div>
@@ -1011,7 +1022,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       </dl>
       <p class="quote__total" aria-live="polite"><span class="m-text-4" data-out-label>Total</span><strong class="quote__sum m-text-6" data-out="total">£118</strong></p>
       <p class="quote__unit"><span data-out="unit">£0.59</span> a copy, ready in <span data-out="days">2</span> working days</p>
-      <a data-8b-placeholder="email" class="m-btn-2" data-quote-mail data-subject="Quote request from the website" href="mailto:hello@dotdrum.example?subject=Quote%20request%20from%20the%20website"><span class="m-btn-2__label">Send this ticket</span></a>
+      <a data-8b-placeholder="email" class="m-btn-2" data-quote-mail data-subject="Quote request from the website" href="mailto:hello@dotdrum.example?subject=Quote%20request%20from%20the%20website&amp;body=Format%3A%20A4%20sheet%0ACopies%3A%20200%0AInks%3A%20Blue%20and%20pink%0APaper%3A%20Recycled%2C%2090%20g%0ASides%3A%20Single-sided%0ATotal%3A%20%C2%A3118"><span class="m-btn-2__label">Send this ticket</span></a>
       <p class="quote__note m-text-4">Setup of £18 per ink included</p>
     </aside>
   </div>
@@ -1023,7 +1034,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <h2 id="runs-title" class="m-text-2" data-8b-motion="register">Lately on the drum.</h2>
       <p class="m-text-5">A page from the press log: who came in, what went through, and in which ink.</p>
     </div>
-    <ol class="runs__log" data-8b-items=":scope > li">
+    <ol class="runs__log" data-8b-items>
       <li class="run"><p class="run__client m-text-6">Low Tide Records</p><p class="run__job">Sleeve inserts · 500 copies · blue and pink</p></li>
       <li class="run"><p class="run__client m-text-6">Hollow Oak Poetry Night</p><p class="run__job">Programmes · 120 copies · blue</p></li>
       <li class="run"><p class="run__client m-text-6">Gallery Seven</p><p class="run__job">Exhibition posters · 80 × A3 · blue and pink</p></li>
@@ -1037,7 +1048,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 <section id="faq" class="faq" data-8b-section="faq" aria-labelledby="faq-title">
   <div class="wrap grid faq__grid">
     <h2 id="faq-title" class="m-text-2" data-8b-motion="register">Before you send a file.</h2>
-    <div class="faq__list" data-8b-items=":scope > details">
+    <div class="faq__list" data-8b-items>
       <details class="faq__item">
         <summary><span class="m-text-6">What file should I send?</span><span class="m-icon-btn" aria-hidden="true"><span class="m-icon-btn__dot"></span></span></summary>
         <div class="faq__answer"><p>A PDF with one page per ink, everything in black. Make page one the blue and page two the pink; we turn greys into halftone on the machine.</p></div>
@@ -1070,7 +1081,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   <div class="wrap grid contact__grid">
     <div class="contact__copy">
       <h2 id="contact-title" class="m-text-2" data-8b-motion="register">Bring a file. Leave with a stack.</h2>
-      <dl class="contact__details" data-8b-items=":scope > div">
+      <dl class="contact__details" data-8b-items>
         <div><dt class="m-text-4">Studio</dt><dd>Unit 4, Inkwell Yard Works<br>Sheffield S0 0AA</dd></div>
         <div><dt class="m-text-4">Open</dt><dd>Tuesday to Friday 10–6<br>Saturday 11–4</dd></div>
         <div><dt class="m-text-4">Email</dt><dd><a data-8b-placeholder="email" class="m-link" href="mailto:hello@dotdrum.example">hello@dotdrum.example</a></dd></div>
@@ -1099,7 +1110,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <p class="footer__word m-text-3" style="--len:7" data-8b-motion="register">dotdrum</p>
     <div class="footer__cols">
       <nav class="footer__nav" aria-label="Footer">
-        <ul data-8b-items=":scope > li">
+        <ul data-8b-items>
           <li><a class="m-link" href="#inks">Inks</a></li>
           <li><a class="m-link" href="#process">Process</a></li>
           <li><a class="m-link" href="#editions">Editions</a></li>
@@ -1109,7 +1120,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         </ul>
       </nav>
       <p class="footer__address">Unit 4, Inkwell Yard Works<br>Sheffield S0 0AA<br><a data-8b-placeholder="email" class="m-link" href="mailto:hello@dotdrum.example">hello@dotdrum.example</a></p>
-      <ul class="footer__social" data-8b-items=":scope > li">
+      <ul class="footer__social" data-8b-items>
         <li><a data-8b-placeholder="social" class="m-link" href="https://www.instagram.com/">Instagram</a></li>
         <li><a data-8b-placeholder="social" class="m-link" href="https://www.are.na/">Are.na</a></li>
         <li><a data-8b-placeholder="social" class="m-link" href="https://www.youtube.com/">YouTube</a></li>
@@ -1121,145 +1132,81 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     </div>
   </div>
 </footer>
-<script data-8b-part="section-script:nav">
+<script data-8b-part="8b">
 (() => {
-  const nav = document.getElementById('nav');
-  const toggle = nav.querySelector('.nav__toggle');
-  const close = nav.querySelector('.nav__close');
-  const menu = document.getElementById('menu');
-  let last = window.scrollY;
-  const onScroll = () => {
-    const y = window.scrollY;
-    if (Math.abs(y - last) > 2) {
-      nav.toggleAttribute('data-hidden', y > last && y > 160 && menu.hidden);
-      last = y;
-    }
-    nav.toggleAttribute('data-scrolled', y > 24);
-  };
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-  const setOpen = open => {
-    menu.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    if (open) { window.motionKit?.wheel?.stop(); close.focus(); } else { window.motionKit?.wheel?.start(); }
-  };
-  toggle.addEventListener('click', () => setOpen(true));
-  close.addEventListener('click', () => { setOpen(false); toggle.focus(); });
-  menu.addEventListener('click', event => { if (event.target.closest('a')) setOpen(false); });
-  addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) { setOpen(false); toggle.focus(); } });
-})();
-</script>
-<script data-8b-part="section-script:press">
-(() => {
-  const section = document.getElementById('press');
-  if (!section || !('IntersectionObserver' in window)) return;
-  new IntersectionObserver(([entry]) => section.toggleAttribute('data-offscreen', !entry.isIntersecting)).observe(section);
-})();
-</script>
-<script data-8b-part="section-script:quote">
-(() => {
-  const form = document.querySelector('#quote .quote__form');
-  const ticket = document.querySelector('#quote .quote__ticket');
-  if (!form || !ticket) return;
-  const money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
-  const whole = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
-  const out = name => ticket.querySelector(`[data-out="${name}"]`);
-  const mail = ticket.querySelector('[data-quote-mail]');
-  const address = mail.getAttribute('href').split('?')[0];
-  const copiesInput = form.querySelector('input[name="copies"]');
-  const update = () => {
-    const format = form.querySelector('input[name="format"]:checked');
-    const inks = form.querySelector('input[name="inks"]:checked');
-    const sides = form.querySelector('input[name="sides"]:checked');
-    const paper = form.querySelector('select[name="paper"]').selectedOptions[0];
-    if (!format || !inks || !sides || !paper) return;
-    const min = Number(copiesInput.min), max = Number(copiesInput.max);
-    const copies = Math.min(max, Math.max(min, Math.round(Number(copiesInput.value) || min)));
-    const total = Number(form.dataset.setup) * Number(inks.dataset.passes)
-      + copies * Number(format.dataset.rate) * Number(inks.dataset.factor) * Number(paper.dataset.factor) * Number(sides.dataset.factor);
-    out('format').textContent = format.dataset.label;
-    out('copies').textContent = copies.toLocaleString('en-GB');
-    out('inks').textContent = inks.dataset.label;
-    out('paper').textContent = paper.textContent.trim();
-    out('sides').textContent = sides.dataset.label;
-    out('total').textContent = whole.format(Math.round(total));
-    out('unit').textContent = money.format(total / copies);
-    out('days').textContent = copies <= 500 ? form.dataset.daysSmall : copies <= 1500 ? form.dataset.daysMid : form.dataset.daysLarge;
-    const lines = [...ticket.querySelectorAll('.quote__lines > div')].map(row => `${row.querySelector('dt').textContent}: ${row.querySelector('dd').textContent}`);
-    lines.push(`${ticket.querySelector('[data-out-label]').textContent}: ${out('total').textContent}`);
-    mail.href = `${address}?subject=${encodeURIComponent(mail.dataset.subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
-  };
-  form.addEventListener('input', update);
-  form.addEventListener('change', update);
-  form.addEventListener('submit', event => event.preventDefault());
-  update();
-})();
-</script>
-<script data-8b-part="section-script:contact">
-(() => {
-  const form = document.querySelector('#contact .contact__form');
-  if (!form) return;
-  const status = form.querySelector('[data-sent]');
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    form.reset();
-    status.hidden = false;
-  });
-})();
-</script>
-<script data-8b-part="motion-kit">
-(() => {
-const live = document.documentElement.hasAttribute('data-8b-live');
+const root = document.documentElement;
+const live = matchMedia('(prefers-reduced-motion: no-preference)').matches
+&& CSS.supports('animation-timeline: view()') && CSS.supports('order: sibling-index()');
+const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn();
+const sheet = css => { const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; };
+const guard = (name, fn) => { try { fn(); } catch (error) { console.error(`[8b] ${name} failed`, error); } };
 const measures = new Set();
 let queued = false;
-const run = fn => { try { fn(); } catch (error) { console.error('[motion-kit] measure failed', error); } };
-const remeasure = () => {
-if (queued) return;
-queued = true;
-requestAnimationFrame(() => { queued = false; measures.forEach(run); realign(); });
-};
-const realign = () => document.getAnimations().forEach(animation => {
-if (animation.timeline && animation.timeline !== document.timeline && animation.playState === 'running') { animation.pause(); animation.play(); }
-});
-window.motionKit = {
-live,
-box(element) {
+const measure = fn => { measures.add(fn); guard('measure', fn); };
+const remeasure = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; measures.forEach(fn => guard('measure', fn)); }); };
+const box = element => {
 if (!(element instanceof HTMLElement)) { const r = element.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
 let x = 0, y = 0, node = element;
 while (node) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
 return { x, y, w: element.offsetWidth, h: element.offsetHeight };
-},
-set(element, vars) { for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, String(value)); },
-measure(fn) { if (!live) return; measures.add(fn); run(fn); },
-scene(id, fn) {
-if (!live) return;
-try { fn(); } catch (error) {
-console.error(`[motion-kit] scene ${id} failed; its section stays static`, error);
-document.querySelector(`style[data-8b-part="scene:${id}"]`)?.setAttribute('media', 'not all');
-}
-}
 };
-if (!live) { window.motionReady = Promise.resolve(); return; }
-const number = () => document.querySelectorAll('[data-8b-items]').forEach(group => {
-let items;
-try { items = [...group.querySelectorAll(group.getAttribute('data-8b-items'))]; } catch { return; }
-items.forEach((item, index) => { item.style.setProperty('--i', index); item.style.setProperty('--n', items.length); });
-});
-number();
-measures.add(number);
-requestAnimationFrame(realign);
+let settled;
+window.motionReady = new Promise(resolve => { settled = resolve; });
+
+ready(() => {
+if (live) guard('copies', () => document.querySelectorAll('[data-8b-copies]').forEach(element => {
+const [count, mode] = element.getAttribute('data-8b-copies').trim().split(/\s+/);
+const n = Math.max(0, parseInt(count, 10) || 0);
+const sources = mode === 'children' ? [...element.children] : [element];
+const clean = copy => {
+copy.removeAttribute('data-8b-copies');
+copy.setAttribute('aria-hidden', 'true');
+copy.setAttribute('inert', '');
+copy.classList.add('is-copy');
+[copy, ...copy.querySelectorAll('[id]')].forEach(node => node.removeAttribute('id'));
+[copy, ...copy.querySelectorAll('[data-8b-box]')].forEach(node => node.removeAttribute('data-8b-box'));
+copy.querySelectorAll('img').forEach(img => { img.alt = ''; img.removeAttribute('fetchpriority'); });
+if (copy.tagName === 'IMG') { copy.alt = ''; copy.removeAttribute('fetchpriority'); }
+};
+sources.forEach(source => { source.style.setProperty('--copy', 0); source.style.setProperty('--copies', n); });
+let anchor = element;
+for (let k = 1; k <= n; k++) {
+const made = sources.map(source => { const copy = source.cloneNode(true); clean(copy); copy.style.setProperty('--copy', k); return copy; });
+if (mode === 'children') element.append(...made);
+else { anchor.after(made[0]); anchor = made[0]; }
+}
+}));
+
 new ResizeObserver(remeasure).observe(document.body);
-document.fonts?.ready.then(remeasure);
+document.fonts.ready.then(remeasure);
 addEventListener('load', remeasure);
-window.motionReady = (document.fonts?.ready ?? Promise.resolve()).then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-})();
-(() => {
-const kit = window.motionKit;
-if (!kit.live || !matchMedia('(pointer: fine)').matches) return;
-let target = scrollY, current = scrollY, last = 0, running = false, paused = false;
+
+guard('box', () => {
+const boxes = [...document.querySelectorAll('[data-8b-box]')];
+measure(() => {
+const writes = [[root, '--doc-h', root.scrollHeight + 'px']], bases = new Map();
+for (const element of boxes) {
+const section = element.closest('[data-8b-section]') || root;
+if (!bases.has(section)) bases.set(section, box(section));
+const own = box(element), base = bases.get(section);
+const values = { x: own.x - base.x, y: own.y - base.y, px: own.x, py: own.y, w: own.w, h: own.h, cw: element.clientWidth, ch: element.clientHeight, sw: element.scrollWidth, sh: element.scrollHeight };
+for (const token of element.getAttribute('data-8b-box').trim().split(/\s+/)) {
+const [name, where] = token.split('@');
+const target = where === 'section' ? section : where === 'html' ? root : element;
+for (const [key, value] of Object.entries(values)) {
+const rounded = Math.round(value * 100) / 100;
+writes.push([target, `--${name}-${key}`, rounded + 'px'], [target, `--${name}-${key}-n`, rounded]);
+}
+}
+}
+for (const [target, name, value] of writes) target.style.setProperty(name, value);
+});
+});
+
+if (live && matchMedia('(pointer: fine)').matches) guard('wheel', () => {
+let target = scrollY, current = scrollY, last = 0, running = false;
 const inner = (node, dy) => {
-for (; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+for (; node && node !== document.body && node !== root; node = node.parentElement) {
 if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY) || node.scrollHeight <= node.clientHeight) continue;
 if (dy > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) return true;
 }
@@ -1273,144 +1220,138 @@ scrollTo({ top: current, behavior: 'instant' });
 if (current !== target) requestAnimationFrame(step); else running = false;
 };
 addEventListener('wheel', event => {
-if (paused || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
+if (event.ctrlKey || document.querySelector(':popover-open') || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
 event.preventDefault();
 if (!running) target = current = scrollY;
 const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1;
-target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
+target = Math.max(0, Math.min(root.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
 if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
 }, { passive: false });
-kit.wheel = { stop() { paused = true; }, start() { paused = false; } };
-})();
-(() => {
-const kit = window.motionKit;
-if (!kit.live) return;
-const at = element => {
-const own = /^(\d{1,3}(?:\.\d+)?)%$/.exec((element.getAttribute('data-8b-enter') || '').trim());
-return own && +own[1] <= 100 ? own[1] / 100 : 0.88;
-};
-let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element) }));
-let queued = false;
+});
+
+if (live) guard('enter', () => {
+const at = element => { const own = parseFloat(element.getAttribute('data-8b-enter')); return own >= 0 && own <= 100 ? own / 100 : 0.88; };
+let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element), back: /\btoggle\b/.test(element.getAttribute('data-8b-enter')) }));
+let checking = false;
 const check = () => {
-queued = false;
-pending = pending.filter(item => {
-if (item.y > scrollY + innerHeight * item.at) return true;
-item.element.classList.add('is-in');
-return false;
-});
+checking = false;
+pending = pending.filter(item => { const out = item.y >= scrollY + innerHeight * item.at; item.element.classList.toggle('is-in', !out); return out || item.back; });
 };
-const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
-kit.measure(() => { pending.forEach(item => { item.y = kit.box(item.element).y; }); queue(); });
+const queue = () => { if (!checking) { checking = true; requestAnimationFrame(check); } };
+measure(() => { pending.forEach(item => { item.y = box(item.element).y; }); queue(); });
 addEventListener('scroll', queue, { passive: true });
-})();
-(() => {
-if (!window.motionKit.live) return;
-const sheet = new CSSStyleSheet();
-sheet.replaceSync('[data-8b-off],[data-8b-off]::before,[data-8b-off]::after{animation-play-state:paused!important}');
-document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-const watch = new IntersectionObserver(entries => entries.forEach(entry => entry.target.toggleAttribute('data-8b-off', !entry.isIntersecting)));
-const watched = new WeakSet();
-const scan = () => document.getAnimations().forEach(animation => {
+});
+
+if (live) guard('split', () => {
+sheet('[data-8b-split=lines]>.line{display:block;overflow:clip;padding-block:.12em;margin-block:-.12em}[data-8b-split=lines]>.line:not(:last-child){margin-bottom:0}[data-8b-split=lines]>.line+.line{margin-top:-.24em}.line+.line>.line__in{text-indent:0}:where(h1,h2,h3,h4,h5,h6,p,div,blockquote,figcaption,dd,dt):where([data-8b-split="lines"]:has(>.line)){display:flow-root}.line__in{display:block}.kit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
+const sources = new WeakMap(), widths = new WeakMap(), segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const span = (className, text) => { const element = document.createElement('span'); element.className = className; if (text != null) element.textContent = text; return element; };
+const split = element => {
+const mode = element.getAttribute('data-8b-split'), again = sources.has(element);
+if (again) element.innerHTML = sources.get(element); else sources.set(element, element.innerHTML);
+const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), texts = [];
+while (walker.nextNode()) texts.push(walker.currentNode);
+let index = 0;
+for (const node of texts) {
+const fragment = document.createDocumentFragment();
+for (const piece of node.data.split(/(\s+)/)) {
+if (!piece) continue;
+if (/^\s+$/.test(piece)) { fragment.append(piece); continue; }
+const word = span('w');
+if (mode === 'chars') {
+word.setAttribute('aria-hidden', 'true');
+for (const part of segmenter.segment(piece)) { const c = span('c', part.segment); c.style.setProperty('--i', index++); word.append(c); }
+} else { word.textContent = piece; if (mode === 'words') word.style.setProperty('--i', index++); }
+fragment.append(word);
+}
+node.replaceWith(fragment);
+}
+if (mode === 'chars') element.append(span('kit-sr', element.textContent.replace(/\s+/g, ' ').trim()));
+if (mode === 'lines') {
+const lines = [];
+let top = null;
+for (const child of [...element.childNodes]) {
+const probe = child.nodeType === 1 ? child : null;
+const y = probe ? probe.getBoundingClientRect().top : top;
+if (probe && (top === null || Math.abs(y - top) > 2)) { lines.push([]); top = y; }
+if (!lines.length) lines.push([]);
+lines.at(-1).push(child);
+}
+lines.forEach((nodes, i) => { const line = span('line'), inner = span('line__in'); line.style.setProperty('--i', i); nodes[0].before(line); inner.append(...nodes); line.append(inner); });
+index = lines.length;
+widths.set(element, element.clientWidth);
+}
+element.style.setProperty('--n', index);
+if (again) element.getAnimations({ subtree: true }).forEach(animation => { if (animation.timeline === document.timeline) try { animation.finish(); } catch {} });
+};
+const pending = [];
+let busy = false;
+const drain = () => {
+if (busy) return;
+const element = pending.shift();
+if (!element) return;
+busy = true;
+setTimeout(() => { guard('split', () => split(element)); busy = false; drain(); }, 0);
+};
+const near = new IntersectionObserver(entries => entries.forEach(entry => { if (!entry.isIntersecting) return; near.unobserve(entry.target); pending.push(entry.target); drain(); }), { rootMargin: '100% 0px' });
+document.fonts.ready.then(() => document.querySelectorAll('[data-8b-split]').forEach(element => near.observe(element)));
+measures.add(() => document.querySelectorAll('[data-8b-split="lines"]').forEach(element => { if (sources.has(element) && widths.get(element) !== element.clientWidth) { pending.push(element); drain(); } }));
+});
+
+if (live) guard('loops', () => {
+sheet('[data-8b-off],[data-8b-off]::before,[data-8b-off]::after{animation-play-state:paused!important}');
+const seen = new Set(), loops = new Map(), started = new Set();
+let looking = false;
+const watch = new IntersectionObserver(entries => {
+entries.forEach(entry => entry.isIntersecting ? seen.add(entry.target) : seen.delete(entry.target));
+loops.forEach((section, element) => element.toggleAttribute('data-8b-off', !seen.has(element) && !seen.has(section)));
+});
+const look = animations => animations.forEach(animation => {
 const element = animation.effect?.target;
-if (!element || watched.has(element) || animation.effect.getTiming().iterations !== Infinity || animation.timeline !== document.timeline) return;
-watched.add(element);
-watch.observe(element);
+if (!element || loops.has(element) || animation.timeline !== document.timeline || animation.effect.getTiming().iterations !== Infinity) return;
+const section = element.closest('[data-8b-section],section,header,footer') || element;
+loops.set(element, section); watch.observe(element); watch.observe(section);
 });
-scan();
-addEventListener('load', scan);
-document.addEventListener('animationstart', scan, true);
-})();
-(() => {
-const kit = window.motionKit;
-kit.track = () => {};
-if (!kit.live) return;
-const named = { top: 0, center: 0.5, bottom: 1 };
-const point = text => text.trim().split(/\s+/).map(word => named[word] ?? parseFloat(word) / 100);
-kit.track = (element, start, end, fn) => {
-const [s0, v0] = point(start), [s1, v1] = point(end);
-let queued = false;
-const run = () => {
-queued = false;
-const box = element.getBoundingClientRect(), vh = innerHeight;
-const d0 = box.top + box.height * s0 - vh * v0, d1 = box.top + box.height * s1 - vh * v1;
-fn(d1 === d0 ? (d0 <= 0 ? 1 : 0) : Math.min(1, Math.max(0, -d0 / (d1 - d0))));
+look(document.getAnimations());
+addEventListener('load', () => look(document.getAnimations()));
+document.addEventListener('animationstart', event => {
+started.add(event.target);
+if (!looking) { looking = true; requestAnimationFrame(() => { looking = false; started.forEach(element => look(element.getAnimations({ subtree: true }))); started.clear(); }); }
+}, true);
+});
+
+document.querySelectorAll('[data-8b-bar~="hide"]').forEach(bar => guard('bar', () => {
+let after = 0, last = scrollY, travel = 0, frame = 0;
+measure(() => {
+const value = (bar.getAttribute('data-8b-bar-after') || '0px').trim();
+if (/h$/.test(value)) after = parseFloat(value) * bar.offsetHeight;
+else if (/px$|^\d/.test(value)) after = parseFloat(value);
+else { const element = document.querySelector(value); after = element ? box(element).y + element.offsetHeight - bar.offsetHeight : 0; }
+});
+const update = () => {
+frame = 0;
+const y = scrollY, dy = y - last;
+last = y;
+if (y <= after || document.querySelector(':popover-open')) { bar.removeAttribute('data-8b-hidden'); travel = 0; return; }
+if (Math.sign(dy) !== Math.sign(travel)) travel = 0;
+travel += dy;
+if (travel > 6) bar.setAttribute('data-8b-hidden', '');
+else if (travel < -6) bar.removeAttribute('data-8b-hidden');
 };
-addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(run); } }, { passive: true });
-kit.measure(run);
-};
+addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+bar.addEventListener('focusin', () => bar.removeAttribute('data-8b-hidden'));
+update();
+}));
+
+document.addEventListener('click', event => {
+const link = event.target.closest?.('a[href]');
+const open = link?.closest(':popover-open');
+if (open) open.hidePopover();
+});
+
+if (live) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(settled))); else settled();
+});
 })();
-</script>
-<script data-8b-part="scene-script:press-pass">
-motionKit.scene('press-pass', () => {
-  const section = document.getElementById('press');
-  const lanes = [...section.querySelectorAll('.press__art .lane')];
-  const bands = [...section.querySelectorAll('.press__band')];
-  const panel = section.querySelector('.press__panel');
-  const drums = lanes.map(lane => lane.querySelector('.drum'));
-  if (!panel || !lanes.length || lanes.length !== bands.length || drums.includes(null)) throw new Error('press-pass: lanes and bands must match');
-  motionKit.measure(() => {
-    const top = section.getBoundingClientRect().top;
-    const box = panel.getBoundingClientRect();
-    const panelBottom = box.bottom - top;
-    const distance = Math.max(1, section.offsetHeight - innerHeight);
-    const end = Math.min(1, Math.max(0.55, (panelBottom - innerHeight * 0.85) / distance));
-    motionKit.set(section, { '--press-run': `${(end * distance).toFixed(1)}px` });
-    drums.forEach((drum, index) => {
-      const rect = motionKit.box(drum);
-      const band = bands[index].getBoundingClientRect();
-      const centre = rect.y + rect.h / 2 - top - scrollY;
-      motionKit.set(drum, {
-        '--press-dx': `${(band.left + scrollX + band.width / 2 - rect.x - rect.w / 2).toFixed(2)}px`,
-        '--press-dy': `${(panelBottom - centre).toFixed(2)}px`
-      });
-      motionKit.set(bands[index], { '--press-d': `${(panelBottom - centre).toFixed(2)}px`, '--press-h': `${band.height.toFixed(2)}px` });
-    });
-  });
-});
-</script>
-<script data-8b-part="scene-script:process-run">
-motionKit.scene('process-run', () => {
-  const section = document.getElementById('process');
-  const windowBox = section.querySelector('.process__window');
-  const track = section.querySelector('.process__track');
-  if (!windowBox || !track) throw new Error('process-run: stage parts missing');
-  motionKit.measure(() => {
-    const travel = Math.max(0, track.scrollWidth - windowBox.clientWidth);
-    motionKit.set(section, { '--process-travel': `${travel}px`, '--process-height': `${Math.round(innerHeight + Math.max(travel * 1.2, innerHeight * 0.9))}px` });
-  });
-});
-</script>
-<script data-8b-part="scene-script:workshops-index">
-motionKit.scene('workshops-index', () => {
-  const section = document.getElementById('workshops');
-  const lane = section.querySelector('.workshops__lane');
-  const carriage = section.querySelector('.workshops__carriage');
-  if (!lane || !carriage || !section.querySelector('.session')) throw new Error('workshops-index: lane parts missing');
-  let geometry = null, last = 0;
-  const render = progress => {
-    last = progress;
-    if (!geometry) return;
-    const centre = geometry.size / 2 + geometry.travel * progress;
-    geometry.rows.forEach(({ row, at }) => row.toggleAttribute('data-waiting', centre < at));
-  };
-  motionKit.measure(() => {
-    const top = motionKit.box(lane).y;
-    const size = carriage.offsetHeight;
-    const travel = Math.max(0, lane.offsetHeight - size);
-    geometry = { size, travel, rows: [...section.querySelectorAll('.session')].map(row => { const box = motionKit.box(row); return { row, at: box.y - top + Math.min(44, box.h / 2) }; }) };
-    motionKit.set(section, { '--workshops-travel': `${travel}px` });
-    render(last);
-  });
-  motionKit.track(lane, 'top 62%', 'bottom 62%', render);
-});
-</script>
-<script data-8b-part="scene-script:contact-landing">
-motionKit.scene('contact-landing', () => {
-  const box = document.querySelector('#contact .contact__lanes');
-  const lanes = box ? [...box.querySelectorAll('.lane')] : [];
-  if (!lanes.length || lanes.some(lane => !lane.querySelector('.drum'))) throw new Error('contact-landing: lanes missing');
-  motionKit.measure(() => lanes.forEach(lane => motionKit.set(lane, { '--contact-travel': `${Math.max(0, lane.offsetHeight - lane.querySelector('.drum').offsetHeight)}px` })));
-});
 </script>
 <!-- demo only: link to the template's page on 8b.com -->
 <div style="position:fixed;right:16px;bottom:16px;z-index:2147483647"><a class="m-btn" href="https://8b.com/templates/dotdrum/" target="_blank" rel="noopener"><span class="m-btn__label">Free 8B template. Get it →</span></a></div>
