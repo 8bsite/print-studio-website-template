@@ -1,0 +1,19 @@
+/* scene:inks-register: from the HTML version's <style data-8b-part="scene:inks-register"> block */
+@layer template.scenes {
+[data-8b-live] #inks .inks__stage { view-timeline: --inks-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #inks .inks__plate--blue, [data-8b-live] #inks .inks__plate--pink { animation-timeline: --inks-t1; animation-range: cover 5vh cover calc(50% - 2vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+@keyframes inks-div-inks-plate-translate-d { 0% { translate: 70% -10%; } 100% { translate: 0px 0px; } }
+@keyframes inks-div-inks-plate-translate-m { 0% { translate: 52% -10%; } 100% { translate: 0px 0px; } }
+@keyframes inks-div-inks-plate-rotate { 0% { rotate: 7deg; } 100% { rotate: 0deg; } }
+@keyframes inks-div-inks-plate-translate-2-d { 0% { translate: -70% 10%; } 100% { translate: 0px 0px; } }
+@keyframes inks-div-inks-plate-translate-2-m { 0% { translate: -52% 10%; } 100% { translate: 0px 0px; } }
+@keyframes inks-div-inks-plate-rotate-2 { 0% { rotate: -6deg; } 100% { rotate: 0deg; } }
+@media (min-width: 900px) {
+  [data-8b-live] #inks .inks__plate--blue { animation-name: inks-div-inks-plate-translate-d, inks-div-inks-plate-rotate; }
+  [data-8b-live] #inks .inks__plate--pink { animation-name: inks-div-inks-plate-translate-2-d, inks-div-inks-plate-rotate-2; }
+}
+@media (max-width: 899px) {
+  [data-8b-live] #inks .inks__plate--blue { animation-name: inks-div-inks-plate-translate-m, inks-div-inks-plate-rotate; }
+  [data-8b-live] #inks .inks__plate--pink { animation-name: inks-div-inks-plate-translate-2-m, inks-div-inks-plate-rotate-2; }
+}
+}

@@ -1,0 +1,38 @@
+/* scene:process-run: from the HTML version's <style data-8b-part="scene:process-run"> block */
+@layer template.scenes {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-8b-live] #process { height: var(--process-height, auto); }
+    [data-8b-live] #process .process__stage { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; flex-direction: column; padding-block: 104px 48px; }
+    [data-8b-live] #process .process__body { flex: 1 1 auto; min-height: 0; align-items: center; }
+    [data-8b-live] #process .process__sheet { width: min(340px, (100svh - 390px) / 1.414); }
+    [data-8b-live] #process .process__window { overflow: hidden; margin-right: calc(-1 * var(--space-1)); }
+    [data-8b-live] #process .process__track { display: flex; gap: 18px; width: max-content; border-top: 0; }
+    [data-8b-live] #process .station { width: min(340px, 74vw); align-content: start; padding: 26px 24px; border: 1px solid color-mix(in srgb, var(--color-3) 30%, transparent); }
+    @media (max-width: 899px) {
+      [data-8b-live] #process .process__stage { padding-block: 84px 28px; }
+      [data-8b-live] #process .process__head { gap: 12px; }
+      [data-8b-live] #process .process__body { margin-top: 20px; gap: 22px; align-items: start; align-content: start; }
+      [data-8b-live] #process .process__sheet { width: min(48%, (100svh - 590px) / 1.414); }
+      [data-8b-live] #process .station { padding: 20px 18px; }
+    }
+  }
+}
+@layer template.scenes {
+[data-8b-live] #process { view-timeline: --process-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #process .process__track, [data-8b-live] #process .sheet__plate--blue, [data-8b-live] #process .sheet__plate--pink, [data-8b-live] #process .process__sheet > span:nth-of-type(-n+2) { animation-timeline: --process-t1; animation-fill-mode: both; }
+[data-8b-live] #process .process__track { animation-range: cover 100vh cover calc(100% - 100vh); animation-timing-function: linear; transform: none; }
+[data-8b-live] #process .sheet__plate--blue { animation-name: process-div-sheet-plate-clippath; animation-range: cover calc(30% + 40vh) cover calc(48% + 4vh); animation-timing-function: linear; }
+[data-8b-live] #process .sheet__plate--pink { animation-name: process-div-sheet-plate-clippath-2, process-div-sheet-plate-translate; animation-range: cover calc(52% - 4vh) cover calc(68% - 36vh), cover calc(62% - 24vh) cover calc(82% - 64vh); animation-timing-function: linear, cubic-bezier(0.65, 0, 0.35, 1); transform: none; }
+[data-8b-live] #process .process__sheet > span:nth-of-type(-n+2) { animation-range: cover calc(84% - 68vh) cover calc(100% - 100vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
+[data-8b-live] #process .process__sheet > span:nth-of-type(1) { animation-name: process-span-sheet-under-translate, process-span-sheet-under-rotate; transform: none; }
+[data-8b-live] #process .process__sheet > span:nth-of-type(2) { animation-name: process-span-sheet-under-translate-2, process-span-sheet-under-rotate-2; transform: none; }
+@keyframes process-ol-process-track-translate { 0% { translate: 0px 0px; } 100% { translate: calc(-1 * var(--process-travel, 0px)) 0px; } }
+@keyframes process-div-sheet-plate-clippath { 0% { clip-path: inset(0% 0% 100%); } 99.998% { clip-path: inset(0% 0% 0.0556%); } 100% { clip-path: inset(0%); } }
+@keyframes process-div-sheet-plate-clippath-2 { 0% { clip-path: inset(0% 0% 100%); } 99.998% { clip-path: inset(0% 0% 0.0625%); } 100% { clip-path: inset(0%); } }
+@keyframes process-div-sheet-plate-translate { 0% { translate: 16px -10px; } 100% { translate: 0px 0px; } }
+@keyframes process-span-sheet-under-translate { 0% { translate: 0px 0px; } 100% { translate: 26px 22px; } }
+@keyframes process-span-sheet-under-rotate { 0% { rotate: 0deg; } 100% { rotate: -2deg; } }
+@keyframes process-span-sheet-under-translate-2 { 0% { translate: 0px 0px; } 100% { translate: 13px 11px; } }
+@keyframes process-span-sheet-under-rotate-2 { 0% { rotate: 0deg; } 100% { rotate: 1.5deg; } }
+[data-8b-live] #process .process__track { animation-name: process-ol-process-track-translate; }
+}

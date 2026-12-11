@@ -1,0 +1,33 @@
+/* section:process: from the HTML version's <style data-8b-part="section:process"> block */
+@layer template.sections {
+  #process { position: relative; background: var(--color-1); color: var(--color-3); }
+  #process .process__stage { padding-block: var(--space-2); }
+  #process .process__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px 48px; align-items: end; }
+  #process .process__body { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px 64px; align-items: start; margin-top: 56px; }
+  #process .process__sheet { position: relative; max-width: 360px; }
+  #process .sheet { position: relative; aspect-ratio: 1 / 1.414; overflow: hidden; isolation: isolate; background: var(--color-3); }
+  #process .sheet__under { position: absolute; inset: 0; background: var(--color-3); opacity: 0.5; }
+  #process .sheet__under:nth-child(1) { transform: translate(26px, 22px) rotate(-2deg); opacity: 0.35; }
+  #process .sheet__under:nth-child(2) { transform: translate(13px, 11px) rotate(1.5deg); }
+  #process .sheet__plate { position: absolute; inset: 0; mix-blend-mode: multiply; }
+  #process .sheet__plate--blue { color: var(--color-1); }
+  #process .sheet__plate--pink { color: var(--color-2); }
+  #process .sheet__disc { position: absolute; left: -22%; bottom: -14%; width: 84%; aspect-ratio: 1; border-radius: var(--radius-1); background: currentColor; }
+  #process .sheet__bar { position: absolute; left: 10%; top: 8%; width: 64%; height: 8%; background: currentColor; }
+  #process .sheet__bar--thin { top: 19%; width: 38%; height: 2.5%; }
+  #process .sheet__dot { position: absolute; top: 34%; width: 17%; aspect-ratio: 1; border-radius: var(--radius-1); background: currentColor; }
+  #process .sheet__dot:nth-child(1) { left: 12%; top: 46%; }
+  #process .sheet__dot:nth-child(2) { left: 31%; }
+  #process .sheet__dot:nth-child(3) { left: 50%; top: 46%; }
+  #process .sheet__dot:nth-child(4) { left: 69%; }
+  #process .process__track { display: grid; border-top: 1px solid color-mix(in srgb, var(--color-3) 30%, transparent); }
+  #process .station { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 6px 20px; padding: 22px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-3) 30%, transparent); }
+  #process .station > :not(.station__no) { grid-column: 2; }
+  #process .station__no { grid-row: 1 / 4; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-1); background: var(--color-2); color: var(--color-4); font-family: var(--font-1); font-size: 20px; font-weight: 800; }
+  #process .station__time { margin-top: 6px; }
+  @media (max-width: 899px) {
+    #process .process__head, #process .process__body { grid-template-columns: minmax(0, 1fr); }
+    #process .process__body { margin-top: 40px; }
+    #process .process__sheet { width: 56%; }
+  }
+}

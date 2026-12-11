@@ -1,0 +1,17 @@
+/* section:faq: from the HTML version's <style data-8b-part="section:faq"> block */
+@layer template.sections {
+  #faq { padding-block: var(--space-2); background: var(--color-2); color: var(--color-4); }
+  #faq [data-8b-motion~="register"] { --register-ink: var(--color-1); }
+  #faq :focus-visible { outline-color: var(--color-4); }
+  #faq .faq__grid { row-gap: 40px; align-items: start; }
+  #faq .faq__grid > .m-text-2 { grid-column: 1 / 6; }
+  #faq .faq__list { grid-column: 7 / 13; border-top: 2px solid var(--color-4); }
+  #faq .faq__item { border-bottom: 1px solid color-mix(in srgb, var(--color-4) 40%, transparent); }
+  #faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0; cursor: pointer; list-style: none; }
+  #faq summary::-webkit-details-marker { display: none; }
+  #faq .faq__answer { max-width: 56ch; padding: 0 64px 24px 0; }
+  @media (max-width: 899px) {
+    #faq .faq__grid > .m-text-2, #faq .faq__list { grid-column: 1 / -1; }
+    #faq .faq__answer { padding-right: 0; }
+  }
+}

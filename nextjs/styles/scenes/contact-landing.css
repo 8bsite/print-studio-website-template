@@ -1,0 +1,17 @@
+/* scene:contact-landing: from the HTML version's <style data-8b-part="scene:contact-landing"> block */
+@layer template.scenes {
+[data-8b-live] #contact .contact__lanes { view-timeline: --contact-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(-n+4) > .drum, [data-8b-live] #contact .contact__lanes > div:nth-of-type(-n+4) > .lane__print { animation-timeline: --contact-t1; animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0); animation-fill-mode: both; }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(1) > .drum { animation-range: cover 4vh cover calc(70% - 56.2vh); transform: none; }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(1) > .lane__print { animation-range: cover 4vh cover calc(70% - 56.2vh); }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(3) > .drum { animation-range: cover calc(8% - 2.88vh) cover calc(78% - 63.08vh); transform: none; }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(3) > .lane__print { animation-range: cover calc(8% - 2.88vh) cover calc(78% - 63.08vh); }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(2) > .drum { animation-range: cover calc(20% - 13.2vh) cover calc(90% - 73.4vh); transform: none; }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(2) > .lane__print { animation-range: cover calc(20% - 13.2vh) cover calc(90% - 73.4vh); }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(4) > .drum { animation-range: cover calc(28% - 20.08vh) cover calc(98% - 80.28vh); transform: none; }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(4) > .lane__print { animation-range: cover calc(28% - 20.08vh) cover calc(98% - 80.28vh); }
+@keyframes contact-div-drum-translate { 0% { translate: 0px calc(-1 * var(--contact-travel, 0px)); } 100% { translate: 0px 0px; } }
+@keyframes contact-div-lane-print-clippath { 0% { clip-path: inset(0px 0px var(--contact-travel, 0px)); } 100% { clip-path: inset(0px); } }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(-n+4) > .drum { animation-name: contact-div-drum-translate; }
+[data-8b-live] #contact .contact__lanes > div:nth-of-type(-n+4) > .lane__print { animation-name: contact-div-lane-print-clippath; }
+}

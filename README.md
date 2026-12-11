@@ -58,7 +58,7 @@ No agent? Click **[Use this template](https://github.com/new?template_name=print
 ## Questions
 
 **How do I set my own prices in this print shop template?**  
-Edit the data attributes. Each format carries data-rate, the inks, paper and sides carry data-factor, the form carries data-setup (charged per ink), and data-days-small, data-days-mid and data-days-large set the working days. The currency and the 500 and 1,500 copy limits sit in the quote script.
+Edit the data attributes. Each format carries data-rate, the inks, paper and sides carry data-factor, the form carries data-setup (charged per ink), and data-days-small, data-days-mid and data-days-large set the working days. The currency and the 500 and 1,500 copy limits sit in the quote script. A Bolt user can open the nextjs folder as a [Bolt Next.js template](https://8b.com/templates/nextjs-for-ai-agents/) of this studio, with Tailwind CSS v4 set up.
 
 **Can this work as an online print shop website template with file upload and checkout?**  
 No, not as shipped. The contact form asks visitors for a name, an email address and a note on the job, and nothing on the page takes a file, holds a cart or charges a card. Order and Book a place links open an email. Point them at your own shop or ticketing page when you need online payment.
@@ -74,6 +74,15 @@ Choose this base when the studio sells by the run and by the edition, and the pi
 
 - Replace what is marked `data-8b-placeholder` (social preview image, favicon, email, form, phone, social) and the invented demo facts; [AGENTS.md](AGENTS.md) lists them.
 - The form sends nothing yet: connect it to Formspree or Netlify Forms, or remove it.
+
+## Next.js version
+
+The same page as a Next.js 16 project (React 19, TypeScript, Tailwind CSS v4 set up, static export) is in [`nextjs/`](nextjs/), with its own README.md and AGENTS.md:
+
+```bash
+npx degit 8bsite/print-studio-website-template/nextjs my-site
+cd my-site && npm install && npm run dev
+```
 
 ## Tech
 

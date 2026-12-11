@@ -1,0 +1,25 @@
+/* scene:runs-lens: from the HTML version's <style data-8b-part="scene:runs-lens"> block */
+@layer template.scenes {
+  @property --runs-lens-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  @property --runs-lens-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  @property --runs-lens-a { syntax: "<number>"; inherits: false; initial-value: 0; }
+  @keyframes runs-lens-push {
+    0% { translate: calc(var(--runs-reach) * var(--runs-side)) 0px; animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1); }
+    50% { translate: 0px 0px; animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333); }
+    100% { translate: calc(-1 * var(--runs-reach) * var(--runs-side)) 0px; }
+  }
+  @keyframes runs-lens-plate {
+    0%, 100% { --runs-lens-x: calc(var(--runs-plate) * var(--runs-side)); --runs-lens-y: calc(var(--runs-plate) / 2); --runs-lens-a: 1; }
+    22.2222%, 77.7778% { --runs-lens-a: 1; }
+    50% { --runs-lens-x: 0px; --runs-lens-y: 0px; --runs-lens-a: 0; }
+  }
+  [data-8b-live] #runs .run__client {
+    --runs-reach: 72px; --runs-plate: 12px; --runs-side: calc(1 - 2 * mod(var(--i, 0), 2));
+    text-shadow: var(--runs-lens-x) var(--runs-lens-y) 0 color-mix(in srgb, var(--color-2) calc(var(--runs-lens-a) * 100%), transparent);
+    animation: runs-lens-push linear both, runs-lens-plate linear both; animation-duration: auto, auto;
+    animation-timeline: view(); animation-range: entry 50% exit 50%;
+  }
+  @media (max-width: 899px) {
+    [data-8b-live] #runs .run__client { --runs-reach: 22px; --runs-plate: 6px; }
+  }
+}

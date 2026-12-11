@@ -1,0 +1,52 @@
+/* section:press: from the HTML version's <style data-8b-part="section:press"> block */
+@layer template.sections {
+  #press { position: relative; overflow: clip; background: var(--color-1); }
+  #press .press__s1 { min-height: max(100svh, 640px); padding-block: 100px 36px; grid-template-rows: auto minmax(300px, 1fr); row-gap: 28px; }
+  #press .press__title { grid-column: 1 / -1; color: var(--color-3); }
+  #press .press__line { display: block; width: fit-content; white-space: nowrap; font-size: min(210px, min(100vw - 2 * var(--space-1), 1200px) / (var(--len) * 0.45)); }
+  #press .press__line--big { color: var(--color-2); }
+  #press .press__line + .press__line { margin-top: 0.06em; }
+  #press .press__copy { grid-column: 1 / 6; align-self: end; display: grid; gap: 28px; padding-bottom: 6px; }
+  #press .press__copy .m-text-5 { max-width: 30ch; }
+  #press .press__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+  #press .press__art { grid-column: 7 / 13; }
+  #press .press__s2 { position: relative; z-index: 1; min-height: 100svh; padding-block: 64px 96px; align-items: start; }
+  #press .press__panel { grid-column: 7 / 13; grid-row: 1; position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: min(80svh, 660px); padding: 44px 36px 40px; color: var(--color-1); }
+  #press .press__bands { position: absolute; inset: 0; z-index: -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #press .press__band { margin-right: -1px; background: var(--color-2); }
+  #press .press__band:last-child { margin-right: 0; }
+  #press .press__statement { font-size: clamp(36px, 4.3vw, 60px); }
+  #press .press__note { max-width: 36ch; color: var(--color-4); font-weight: 500; }
+  #press .press__more { grid-column: 1 / 6; grid-row: 1; display: grid; gap: 26px; padding-top: 4px; }
+  #press .press__photo { aspect-ratio: 3 / 2; }
+  #press .press__facts { display: grid; gap: 0; border-top: 1px solid color-mix(in srgb, var(--color-3) 35%, transparent); }
+  #press .press__facts li { padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-3) 35%, transparent); }
+  #press .press__more .m-link { justify-self: start; }
+  #press[data-offscreen] .drum__bob { animation-play-state: paused; }
+  @media (prefers-reduced-motion: no-preference) {
+    #press .press__line { animation: press-rise 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    #press .press__line + .press__line { animation-delay: 0.08s; }
+    #press .lane__print { animation: press-print 0.95s 0.12s cubic-bezier(0.35, 0.6, 0.2, 1) backwards; }
+    #press .lane--up .lane__print { animation-name: press-print-up; }
+    #press .drum__intro { animation: press-drop 0.7s cubic-bezier(0.3, 1.35, 0.5, 1) backwards; }
+    #press .lane:nth-child(2) .drum__intro { animation-delay: 0.06s; }
+    #press .lane:nth-child(3) .drum__intro { animation-delay: 0.12s; }
+    #press .lane:nth-child(4) .drum__intro { animation-delay: 0.18s; }
+    #press .drum__bob { animation: press-bob 2.6s ease-in-out infinite alternate; }
+    #press .lane:nth-child(even) .drum__bob { animation-delay: -2.6s; }
+  }
+  @keyframes press-rise { from { transform: translateY(0.3em); clip-path: inset(-10% -2% 100% -2%); } to { transform: none; clip-path: inset(-10% -2% -12% -2%); } }
+  @keyframes press-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes press-print-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+  @keyframes press-drop { from { transform: translateY(-44px) scale(0.82); } to { transform: none; } }
+  @keyframes press-bob { from { transform: translateY(-17px); } to { transform: translateY(17px); } }
+  @media (max-width: 899px) {
+    #press .press__s1 { display: flex; flex-direction: column; padding-block: 84px 28px; row-gap: 24px; }
+    #press .press__copy { gap: 22px; }
+    #press .press__art { flex: 1 0 auto; height: clamp(240px, 40svh, 360px); }
+    #press .m-trail { --trail-cols: 8; }
+    #press .press__s2 { display: flex; flex-direction: column; gap: 36px; padding-block: 40px 72px; }
+    #press .press__panel { min-height: 0; padding: 32px 22px 26px; gap: 28px; }
+    #press .press__statement { font-size: clamp(32px, 9vw, 44px); }
+  }
+}

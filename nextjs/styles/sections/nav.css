@@ -1,0 +1,29 @@
+/* section:nav: from the HTML version's <style data-8b-part="section:nav"> block */
+@layer template.sections {
+  #nav { position: fixed; inset: 0 0 auto; z-index: 20; }
+  #nav .nav__skip { position: absolute; left: var(--space-1); top: 8px; z-index: 2; padding: 10px 16px; border-radius: var(--radius-1); background: var(--color-3); color: var(--color-1); font-weight: 700; text-decoration: none; translate: 0 -160%; }
+  #nav .nav__skip:focus-visible { translate: none; }
+  #nav .nav__shell { background: transparent; transition: translate 0.4s cubic-bezier(0.3, 0.7, 0.2, 1), background-color 0.3s; }
+  #nav[data-scrolled] .nav__shell { background: var(--color-1); }
+  #nav[data-hidden] .nav__shell { translate: 0 -100%; }
+  #nav:focus-within .nav__shell { translate: none; }
+  #nav .nav__bar { display: flex; align-items: center; gap: 28px; height: 76px; }
+  #nav .nav__brand { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; color: var(--color-3); font-family: var(--font-1); font-size: 27px; font-weight: 900; letter-spacing: -0.03em; text-decoration: none; }
+  #nav .nav__mark { display: inline-flex; gap: 2px; align-items: flex-start; height: 24px; }
+  #nav .nav__mark .m-disc { width: 12px; }
+  #nav .nav__mark .m-disc:last-child { margin-top: 12px; }
+  #nav .nav__links { display: flex; gap: 26px; }
+  #nav .nav__toggle { display: none; }
+  #nav .nav__menu { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; padding: 18px var(--space-1) 40px; background: var(--color-2); color: var(--color-4); overflow-y: auto; }
+  #nav .nav__menu[hidden] { display: none; }
+  #nav .nav__menu-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-bottom: 40px; }
+  #nav .nav__menu-links { display: grid; gap: 10px; }
+  #nav .nav__menu-links a { color: var(--color-1); text-decoration: none; }
+  #nav .nav__menu :focus-visible { outline-color: var(--color-4); }
+  @media (max-width: 899px) {
+    #nav .nav__bar { height: 64px; gap: 12px; }
+    #nav .nav__links, #nav .nav__cta { display: none; }
+    #nav .nav__toggle { display: inline-grid; color: var(--color-3); }
+    #nav .nav__brand { font-size: 24px; }
+  }
+}

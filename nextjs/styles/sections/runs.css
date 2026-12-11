@@ -1,0 +1,16 @@
+/* section:runs: from the HTML version's <style data-8b-part="section:runs"> block */
+@layer template.sections {
+  #runs { position: relative; overflow: clip; padding-block: var(--space-2); background: var(--color-3); color: var(--color-1); }
+  #runs .runs__head { align-items: end; row-gap: 20px; }
+  #runs .runs__head .m-text-2 { grid-column: 1 / 8; }
+  #runs .runs__head .m-text-5 { grid-column: 8 / 13; }
+  #runs .runs__log { margin-top: 56px; border-top: 2px solid var(--color-1); }
+  #runs .run { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 32px; padding: 22px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-1) 25%, transparent); }
+  #runs .run__client { font-size: clamp(30px, 4.4vw, 64px); }
+  #runs .run__job { color: var(--color-4); text-align: right; }
+  @media (max-width: 899px) {
+    #runs .runs__head .m-text-2, #runs .runs__head .m-text-5 { grid-column: 1 / -1; }
+    #runs .run { grid-template-columns: minmax(0, 1fr); }
+    #runs .run__job { text-align: left; }
+  }
+}

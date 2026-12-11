@@ -1,0 +1,19 @@
+/* section:studio: from the HTML version's <style data-8b-part="section:studio"> block */
+@layer template.sections {
+  #studio { padding-block: var(--space-2); background: var(--color-2); color: var(--color-4); }
+  #studio [data-8b-motion~="register"] { --register-ink: var(--color-1); }
+  #studio .studio__grid { row-gap: 56px; }
+  #studio .studio__copy { grid-column: 1 / 6; display: grid; gap: 28px; align-content: start; }
+  #studio .studio__kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 28px; margin-top: 8px; }
+  #studio .studio__kit > div { display: grid; gap: 6px; padding-top: 14px; border-top: 2px solid var(--color-4); }
+  #studio .studio__photos { grid-column: 7 / 13; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  #studio .studio__photo { aspect-ratio: 3 / 4; }
+  #studio .studio__photo--wide { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  #studio .studio__photo--low { margin-top: 96px; }
+  @media (max-width: 899px) {
+    #studio .studio__copy, #studio .studio__photos { grid-column: 1 / -1; }
+    #studio .studio__kit { grid-template-columns: minmax(0, 1fr); }
+    #studio .studio__photos { gap: 14px; }
+    #studio .studio__photo--low { margin-top: 56px; }
+  }
+}

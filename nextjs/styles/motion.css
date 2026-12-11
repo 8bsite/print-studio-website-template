@@ -1,0 +1,21 @@
+/* motion: from the HTML version's <style data-8b-part="motion"> block */
+@layer template.scenes {
+  @property --motion-register-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  @property --motion-register-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  @property --motion-register-a { syntax: "<number>"; inherits: false; initial-value: 0; }
+  @property --motion-screen-dot { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+  @keyframes motion-register { from { --motion-register-x: 0.11em; --motion-register-y: 0.06em; --motion-register-a: 1; } to { --motion-register-x: 0em; --motion-register-y: 0em; --motion-register-a: 0; } }
+  @keyframes motion-screen { from { --motion-screen-dot: 0%; --motion-screen-on: repeat; } to { --motion-screen-dot: 150%; --motion-screen-on: repeat; } }
+  [data-8b-live] [data-8b-motion~="register"] {
+    --register-x: var(--motion-register-x); --register-y: var(--motion-register-y); --register-a: var(--motion-register-a);
+    animation: motion-register linear both;
+    animation-timeline: view(); animation-range: cover 5vh cover 45vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1);
+  }
+  /* The dot mask exists while --motion-screen-on is defined: before the entry and while the dots grow; then it reverts to the element's own mask. */
+  [data-8b-live] [data-8b-motion~="screen"] {
+    --motion-screen-mask: radial-gradient(circle closest-side, currentColor var(--motion-screen-dot), transparent calc(var(--motion-screen-dot) + 10%)) 0 0 / 14px 14px var(--motion-screen-on);
+    mask: var(--motion-screen-mask, revert-layer);
+  }
+  [data-8b-live] [data-8b-motion~="screen"]:not(.is-in) { --motion-screen-on: repeat; }
+  [data-8b-live] [data-8b-motion~="screen"].is-in { animation: motion-screen 1.2s cubic-bezier(0.3333, 0, 0.6667, 0.3333); }
+}

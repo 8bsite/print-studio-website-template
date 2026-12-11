@@ -1,0 +1,29 @@
+/* section:inks: from the HTML version's <style data-8b-part="section:inks"> block */
+@layer template.sections {
+  #inks { position: relative; overflow: clip; padding-block: var(--space-2); background: var(--color-3); color: var(--color-1); }
+  #inks .inks__grid { align-items: center; row-gap: 56px; }
+  #inks .inks__copy { grid-column: 1 / 6; display: grid; gap: 28px; }
+  #inks .inks__list { border-top: 1px solid color-mix(in srgb, var(--color-1) 30%, transparent); }
+  #inks .inks__list > div { display: grid; gap: 6px; padding: 18px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-1) 30%, transparent); }
+  #inks .inks__chart { grid-column: 7 / 13; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; }
+  #inks .inks__axis--x { grid-column: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 6px; }
+  #inks .inks__axis--y { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); row-gap: 6px; align-items: center; }
+  #inks .inks__stage { grid-column: 2; grid-row: 2; position: relative; aspect-ratio: 1; }
+  #inks .inks__caption { grid-column: 1 / -1; margin-top: 8px; }
+  #inks .inks__plate { position: absolute; inset: 0; display: grid; gap: 6px; mix-blend-mode: multiply; }
+  #inks .inks__plate--blue { grid-template-columns: repeat(4, minmax(0, 1fr)); color: var(--color-1); }
+  #inks .inks__plate--pink { grid-template-rows: repeat(4, minmax(0, 1fr)); color: var(--color-2); }
+  #inks .inks__tint--30 { background: radial-gradient(circle closest-side, currentColor 62%, transparent 72%) 0 0 / 9px 9px; }
+  #inks .inks__tint--60 { background: radial-gradient(circle closest-side, currentColor 88%, transparent 98%) 0 0 / 9px 9px; }
+  #inks .inks__plate--pink .inks__tint--30, #inks .inks__plate--pink .inks__tint--60 { background-size: 11px 11px; background-position: 4px 3px; }
+  #inks .inks__tint--100 { background: currentColor; }
+  #inks .inks__mark { position: absolute; left: -48px; top: -46px; width: 26px; height: 26px; border: 2px solid currentColor; border-radius: var(--radius-1); }
+  #inks .inks__mark::before, #inks .inks__mark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 38px; height: 2px; background: currentColor; translate: -50% -50%; }
+  #inks .inks__mark::after { rotate: 90deg; }
+  @media (max-width: 899px) {
+    #inks .inks__copy, #inks .inks__chart { grid-column: 1 / -1; }
+    #inks .inks__chart { column-gap: 10px; }
+    #inks .inks__mark { left: -40px; top: -38px; width: 22px; height: 22px; }
+    #inks .inks__mark::before, #inks .inks__mark::after { width: 30px; }
+  }
+}

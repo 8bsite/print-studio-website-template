@@ -1,0 +1,28 @@
+/* section:quote: from the HTML version's <style data-8b-part="section:quote"> block */
+@layer template.sections {
+  #quote { padding-block: var(--space-2); background: var(--color-1); color: var(--color-3); }
+  #quote .quote__grid { row-gap: 48px; align-items: start; }
+  #quote .quote__head { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px 48px; align-items: end; }
+  #quote .quote__form { grid-column: 1 / 7; display: grid; gap: 30px; }
+  #quote .quote__set { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+  #quote .quote__set legend { margin-bottom: 12px; padding: 0; }
+  #quote .quote__choice { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px 0 16px; border: 2px solid color-mix(in srgb, var(--color-3) 45%, transparent); border-radius: var(--radius-1); font-weight: 600; cursor: pointer; transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+  #quote .quote__choice:has(input:checked) { border-color: var(--color-2); background: var(--color-2); color: var(--color-4); }
+  #quote .quote__choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-4); }
+  #quote .quote__choice:has(input:focus-visible) { outline: 3px solid var(--color-3); outline-offset: 3px; }
+  #quote .quote__choice input:checked:focus-visible { outline: 2px solid var(--color-4); outline-offset: 2px; }
+  #quote .quote__field { display: grid; gap: 10px; max-width: 360px; }
+  #quote .quote__field option { background: var(--color-3); color: var(--color-1); }
+  #quote .quote__ticket { grid-column: 8 / 13; }
+  #quote .quote__lines { display: grid; margin-top: 18px; border-top: 2px dotted var(--color-1); }
+  #quote .quote__lines > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-1) 25%, transparent); }
+  #quote .quote__lines dd { font-weight: 700; text-align: right; }
+  #quote .quote__total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 22px; }
+  #quote .quote__sum { font-size: clamp(44px, 4.4vw, 64px); }
+  #quote .quote__unit { margin: 6px 0 24px; }
+  #quote .quote__note { margin-top: 18px; color: var(--color-4); }
+  @media (max-width: 899px) {
+    #quote .quote__head { grid-template-columns: minmax(0, 1fr); }
+    #quote .quote__form, #quote .quote__ticket { grid-column: 1 / -1; }
+  }
+}

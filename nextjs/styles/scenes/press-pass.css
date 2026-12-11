@@ -1,0 +1,12 @@
+/* scene:press-pass: from the HTML version's <style data-8b-part="scene:press-pass"> block */
+@layer template.scenes {
+  @property --press-t { syntax: "<number>"; inherits: true; initial-value: 0; }
+  @keyframes press-pass { from { --press-t: 0; } to { --press-t: 1; } }
+  [data-8b-live] #press {
+    animation: press-pass linear both;
+    animation-timeline: view(); animation-range: cover 100vh cover calc(100vh + var(--press-run, 1px)); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  [data-8b-live] #press .press__art .drum { translate: calc(var(--press-t) * var(--press-dx, 0px)) calc(var(--press-t) * var(--press-dy, 0px)); }
+  [data-8b-live] #press .press__art .drum__disc { scale: calc(1 - clamp(0, (var(--press-t) - 0.84) / 0.16, 1)); }
+  [data-8b-live] #press .press__band { clip-path: inset(0 0 clamp(0px, (1 - var(--press-t)) * var(--press-d, 0px), var(--press-h, 0px)) 0); }
+}

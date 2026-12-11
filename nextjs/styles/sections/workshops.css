@@ -1,0 +1,26 @@
+/* section:workshops: from the HTML version's <style data-8b-part="section:workshops"> block */
+@layer template.sections {
+  #workshops { padding-block: var(--space-2); background: var(--color-3); color: var(--color-1); }
+  #workshops .workshops__grid { row-gap: 56px; }
+  #workshops .workshops__head { grid-column: 1 / 6; display: grid; gap: 28px; align-content: start; }
+  #workshops .workshops__photo { aspect-ratio: 4 / 3; margin-top: 12px; }
+  #workshops .workshops__sheet { grid-column: 7 / 13; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 28px; }
+  #workshops .workshops__lane { position: relative; overflow: clip; }
+  #workshops .workshops__carriage { position: absolute; inset: auto 0 0; }
+  #workshops .workshops__trail { --trail-cols: 4; position: absolute; inset: auto 0 50%; height: 440px; }
+  #workshops .workshops__drum { position: relative; width: 100%; }
+  #workshops .workshops__list { border-top: 1px solid color-mix(in srgb, var(--color-1) 30%, transparent); }
+  #workshops .session { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 8px 20px; padding: 24px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-1) 30%, transparent); }
+  #workshops .session > :not(.session__date) { grid-column: 2; }
+  #workshops .session__date { grid-row: 1 / 5; align-self: start; justify-self: start; padding: 9px 14px; border: 2px solid var(--color-2); border-radius: var(--radius-1); background: var(--color-2); color: var(--color-4); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; transition: background-color 0.35s, color 0.35s, border-color 0.35s; }
+  #workshops .session__text { color: var(--color-4); }
+  #workshops .session__book { justify-self: start; margin-top: 4px; }
+  @media (max-width: 899px) {
+    #workshops .workshops__head, #workshops .workshops__sheet { grid-column: 1 / -1; }
+    #workshops .workshops__sheet { grid-template-columns: 26px minmax(0, 1fr); gap: 0 16px; }
+    #workshops .workshops__trail { --trail-cols: 3; height: 340px; }
+    #workshops .session { grid-template-columns: minmax(0, 1fr); }
+    #workshops .session > :not(.session__date) { grid-column: 1; }
+    #workshops .session__date { grid-row: auto; margin-bottom: 4px; }
+  }
+}

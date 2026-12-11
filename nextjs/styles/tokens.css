@@ -1,0 +1,14 @@
+/* tokens: from the HTML version's <style data-8b-part="tokens"> block */
+@layer template.tokens {
+:root {
+  --color-1: #11138d;
+  --color-2: #ed008e;
+  --color-3: #f3f3fa;
+  --color-4: #07061f;
+  --font-1: "Gabarito", "Gabarito Fallback", Arial, sans-serif;
+  --font-2: "Rethink Sans", "Rethink Sans Fallback", Arial, sans-serif;
+  --radius-1: 999px;
+  --space-1: clamp(16px, 3.2vw, 40px);
+  --space-2: clamp(88px, 11vw, 160px);
+}
+}

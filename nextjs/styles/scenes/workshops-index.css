@@ -1,0 +1,12 @@
+/* scene:workshops-index: from the HTML version's <style data-8b-part="scene:workshops-index"> block */
+@layer template.scenes {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-8b-live] #workshops .session[data-waiting] .session__date { border-color: var(--color-1); background: transparent; color: var(--color-1); }
+  }
+}
+@layer template.scenes {
+[data-8b-live] #workshops .workshops__lane { view-timeline: --workshops-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #workshops .workshops__carriage { animation-timeline: --workshops-t1; animation-range: cover 38vh cover calc(100% - 62vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+@keyframes workshops-div-workshops-carriage-translate { 0% { translate: 0px calc(-1 * var(--workshops-travel, 0px)); } 100% { translate: 0px 0px; } }
+[data-8b-live] #workshops .workshops__carriage { animation-name: workshops-div-workshops-carriage-translate; }
+}
