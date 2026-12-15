@@ -14,7 +14,7 @@ Upload `index.html`, LICENSE and CREDITS.md; not this file, README.md, `previews
 
 ## Keep
 - Every `id`, `data-8b-section`, `data-8b-motion` and `data-8b-part` (`section:<id>` styles, `scene:<id>` animation).
-- The parts `tokens`, `base`, `system`, `layers`, `layout`, `motion` and the `8b` style and script (motion runs only inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: view())`, and the script checks the same), and every other `data-8b-*` attribute (`data-8b-items` groups, `data-8b-off`, `data-8b-enter`): the CSS and the kit read them. Items ordered by `--i` follow their group; counts the CSS fixes are listed under Known limits.
+- The parts `tokens`, `base`, `system`, `layers`, `layout`, `motion` and the `8b` style and script (motion runs only inside `@media (prefers-reduced-motion: no-preference) and (scripting: enabled)` and `@supports (animation-timeline: view()) and (order: sibling-index())`, and the script checks the same), and every other `data-8b-*` attribute (`data-8b-items` groups, `data-8b-off`, `data-8b-enter`): the CSS and the kit read them. Items ordered by `--i` follow their group; counts the CSS fixes are listed under Known limits.
 - `style="--len:N"` = characters in that display line, spaces included: `Two inks,` is 9, `ten thousand dots.` is 18, `dotdrum` is 7.
 - The drums, lanes, halftone trails, the colour chart and the sample sheet are HTML and CSS (gradients and masks), not images: recolour them through the tokens.
 - The quote calculator's rates are data attributes on the form; change them there, and the currency in section-script:quote.
@@ -51,9 +51,9 @@ All demo text, never to be invented:
 
 ## Known limits
 - Without JavaScript the phone menu button cannot open the overlay and the job ticket shows its default job only; the links stay reachable in the hero and the footer.
-- Without scroll-driven animation support (Firefox today) the page shows its finished layout: the drums sit in their print, the plates in register, the process stations as a plain list beside the printed sheet; only the opening load-in and the drums' gentle bob still play. With reduced motion on, nothing moves.
+- Without scroll-driven animation support (older browsers) the page shows its finished layout: the drums sit in their print, the plates in register, the process stations as a plain list beside the printed sheet; only the opening load-in and the drums' gentle bob still play. With reduced motion on, nothing moves.
 - The editions rack and the contact foot move exactly four lanes each through CSS :nth-of-type rules; a fifth lane would stay still unless those rules get a fifth entry.
 - On screens shorter than 640 px the first screen grows past the viewport and the print starts later; the process stage needs about 600 px of height on phones, below that the sheet shrinks.
 
 ## Check
-375 and 1440 px, reduced motion on, a browser without scroll-driven animations (Firefox: the finished static layout), console clean; `data-8b-placeholder` and Dotdrum left only in class names.
+375 and 1440 px, reduced motion on, a browser older than Chrome 138, Safari 26.2 or Firefox 159 (the finished static layout), console clean; `data-8b-placeholder` and Dotdrum left only in class names.
