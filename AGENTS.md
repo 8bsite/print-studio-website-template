@@ -21,7 +21,7 @@ Upload `index.html`, LICENSE and CREDITS.md; not this file, README.md, `previews
 - The scene scripts measure these classes, so keep them: in the opening .press__art .lane, .drum, .press__band and .press__panel (as many lanes as bands); in the process .process__window and .process__track; in the workshops .workshops__lane, .workshops__carriage and .session (the script sets data-waiting on each); at the contact foot .contact__lanes, .lane and .drum.
 - Colours and fonts are variables in `:root` (`data-8b-part="tokens"`): `--color-1` #11138d (ultramarine: the blue bands and the text on paper white), `--color-2` #ed008e (fluorescent pink: drums, halftone trails, buttons, the studio and questions bands), `--color-3` #f3f3fa (paper white bands, and the text on blue), `--color-4` #07061f (near-black: text on pink, button labels, secondary text on paper white); body text needs 4.5:1 contrast.
 - With reduced motion the page must read in full.
-- Keep the header comment and `<meta name="generator">`. Keep the "Design: 8B" footer link unless the site owner asks to remove it.
+- Keep the header comment (its copyright notice is the one condition of the MIT license) and `<meta name="generator">`. Keep the "Design: 8B" footer link unless the site owner asks to remove it.
 
 ## Replace
 - `data-8b-placeholder` (og-image, favicon, email, form, phone, social): real value in, attribute out; no value, remove the row (no image: drop `og:image`, set `twitter:card` to `summary`).
